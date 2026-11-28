@@ -56,11 +56,29 @@ class PowerMeter:
         self.sec = time.perf_counter() - self.t0
 
 
-def idle_power(gpus=(0,), sec=30):
-    """Ачаалалгүй үеийн дундаж чадал (Вт)."""
+def _avg_watts(gpus, sec):
     with PowerMeter(gpus) as p:
         time.sleep(sec)
     return p.j / p.sec
+
+
+def idle_power(gpus=(0,), sec=30, settle_window=5.0, tol_w=1.0, max_wait=180.0, verbose=True):
+    """Ачаалалгүй үеийн дундаж чадал (Вт).
+    Ачааллын дараа GPU хэсэг хугацаанд өндөр чадалтай үлддэг (clock/P-state буурахгүй) тул
+    эхлээд дараалсан 2 цонхны чадал tol_w-ээс бага зөрөх хүртэл хүлээж, ДАРАА нь sec секунд хэмжинэ."""
+    t0, prev = time.perf_counter(), _avg_watts(gpus, settle_window)
+    while time.perf_counter() - t0 < max_wait:
+        cur = _avg_watts(gpus, settle_window)
+        if abs(cur - prev) < tol_w:
+            break
+        prev = cur
+    else:
+        if verbose:
+            print(f"АНХААР: GPU {max_wait:.0f} с-д тогтворжсонгүй (сүүлийн {prev:.1f} Вт)")
+    w = _avg_watts(gpus, sec)
+    if verbose:
+        print(f"Idle тогтворжсон: {time.perf_counter() - t0 - sec:.0f} с хүлээв, idle = {w:.1f} Вт")
+    return w
 
 
 class RaplMeter:

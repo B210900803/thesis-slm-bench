@@ -89,7 +89,9 @@ results = []
 
 
 def record(cat, repo, dt, j, idle_w, **extra):
-    results.append(dict(cat=cat, repo=repo, sec=dt, joules=max(j - idle_w * dt, 0.0), tokens=args.tokens, **extra))
+    # joules = idle хассан (net), joules_gross = GPU-ийн нийт эрчим хүч; idle_w-г хадгалснаар дараа нь дахин тооцож болно
+    results.append(dict(cat=cat, repo=repo, sec=dt, joules=max(j - idle_w * dt, 0.0), joules_gross=j, idle_w=idle_w,
+                        tokens=args.tokens, **extra))
 
 
 def bench_queries(tok, m, items, idle_w, repo):
