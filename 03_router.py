@@ -269,6 +269,8 @@ def print_report(rep):
 
 # ----------------------------------------------------------------------------- CLI
 def _train(backend, args, e5=None):
+    if e5 is None and backend in ("e5", "hybrid"):
+        e5 = E5Encoder()  # загварыг НЭГ удаа ачаалж CV-ийн бүх fold-д хуваалцана
     train = train_set()
     check_leakage(train, test_set())
     if args.test:
