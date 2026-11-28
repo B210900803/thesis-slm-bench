@@ -180,13 +180,13 @@
   "llm_model": "anthropic/claude-sonnet-5.5"
  },
  "slm_local::Write an API call to get the weather in Ulaanbaatar": {
-  "llm_score": null,
-  "llm_reason": "дахин оролдоод бүтсэнгүй: ",
+  "llm_score": 3,
+  "llm_reason": "The OpenWeatherMap request structure is right, but the country code \"ba\" is Bosnia and Herzegovina, not Mongolia (\"MN\"), so the query likely returns \"city not found\" or the wrong result; there is also no error handling or explanation.",
   "llm_model": "anthropic/claude-sonnet-5.5"
  },
  "slm_local::Create a calendar event tomorrow at 9am via tool call": {
-  "llm_score": null,
-  "llm_reason": "дахин оролдоод бүтсэнгүй: ",
+  "llm_score": 2,
+  "llm_reason": "It outputs a generic JSON blob instead of a real tool call, omits the date \"tomorrow\", and invents details such as a Zoom location and a project-update description that the user never gave.",
   "llm_model": "anthropic/claude-sonnet-5.5"
  },
  "baseline::Return YAML config for a web server": {
