@@ -7,7 +7,7 @@
 import importlib, json, sys, time, urllib.request
 
 URL = "http://localhost:8080"
-QUERIES = importlib.import_module("01_queries").QUERIES
+QUERIES = importlib.import_module("01_queries").QUERIES_EN  # чанарын туршилттай ижил англи асуулгууд
 
 
 def post(path, payload):
