@@ -17,12 +17,26 @@ QUERIES = {
     "write": ["Өөрийн танилцуулга эссэ бич", "Write a short story about a robot", "Хамтрагч компанид талархлын захидал бич", "Write a product description for a smart watch", "Шүлэг бичиж өг"],
 }
 
+# Зөвхөн англи хувилбар (чанарын туршилтад: жижиг загварууд монгол асуултад орос хэлээр
+# хариулах, давтах хандлагатай байсан тул). Монгол асуултуудыг утгыг нь хадгалан хөрвүүлсэн.
+QUERIES_EN = {
+    "general": ["What is the capital of Mongolia?", "What is photosynthesis?", "Why does the sky look blue?", "Who wrote War and Peace?", "What is investment?"],
+    "code": ["Write a fibonacci function in Python", "Write a SQL query to find duplicate emails", "Write a JavaScript function that sorts an array", "Fix this Python bug: for i in range(5) print(i)", "Write a Java class for a stack"],
+    "math": ["Solve the equation 2x + 5 = 17", "Find the derivative of x^3 + 2x", "If 3 apples cost 12 tugriks, how much do 7 apples cost?", "Prove that the sum of two even numbers is even", "Solve x^2 - 5x + 6 = 0"],
+    "tools": ["Write an API call to get the weather in Ulaanbaatar", "Create a calendar event tomorrow at 9am via tool call", "Send an email to Bat with subject Hello using a function call", "Search flights from UB to Seoul with a tool", "Convert 100 USD to MNT using the exchange tool"],
+    "docs": ["Summarize the main terms of this contract: ...", "Summarize the key points of a quarterly financial report", "Write a template for an official letter", "Extract action items from meeting notes", "Write a summary of a report"],
+    "struct": ["Output a JSON with fields name, age, city for a person", "Return YAML config for a web server", "Format a string so that it matches a JSON schema", "Give a CSV of 3 products with price", "Output a valid JSON array of 5 colors"],
+    "write": ["Write an essay introducing yourself", "Write a short story about a robot", "Write a thank-you letter to a partner company", "Write a product description for a smart watch", "Write a poem"],
+}
+
 # Математикийн асуулгын зөв хариу (09_judge.py автоматаар шалгана). Жагсаалтын БҮХ хэсэг хариултад байх ёстой.
 MATH_REFERENCE = {
     "2x + 5 = 17 тэгшитгэлийг бод": ["6"],
     "Find the derivative of x^3 + 2x": ["3x^2", "2"],
     "Хэрвээ 3 алим 12 төгрөг бол 7 алим хэд вэ?": ["28"],
     "Solve x^2 - 5x + 6 = 0": ["2", "3"],
+    "Solve the equation 2x + 5 = 17": ["6"],
+    "If 3 apples cost 12 tugriks, how much do 7 apples cost?": ["28"],
 }
 
 EXTERNAL_CSV = "external_test.csv"

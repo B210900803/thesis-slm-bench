@@ -136,7 +136,7 @@ Reply with ONLY a JSON object: {"score": <1-5>, "reason": "<one short sentence>"
 
 
 def judge_one(model, query, answer, key):
-    body = {"model": model, "temperature": 0, "max_tokens": 150,
+    body = {"model": model, "temperature": 0, "max_tokens": 400,
             "messages": [{"role": "system", "content": RUBRIC},
                          {"role": "user", "content": f"USER QUESTION:\n{query}\n\nANSWER:\n{answer[:6000]}"}]}
     req = urllib.request.Request("https://openrouter.ai/api/v1/chat/completions", data=json.dumps(body).encode(),
@@ -148,7 +148,13 @@ def judge_one(model, query, answer, key):
                 d = json.load(resp)
             txt = d["choices"][0]["message"]["content"]
             m = re.search(r"\{.*\}", txt, flags=re.S)
-            j = json.loads(m.group(0)) if m else {}
+            try:
+                j = json.loads(m.group(0)) if m else {}
+            except ValueError:
+                j = {}
+            if "score" not in j:  # JSON эвдэрсэн бол оноог нь шууд хайна
+                ms = re.search(r'"?score"?\s*[:=]\s*([1-5])', txt)
+                j = {"score": ms.group(1), "reason": txt[:200]} if ms else {}
             s = int(j.get("score", 0))
             if 1 <= s <= 5:
                 return s, str(j.get("reason", ""))[:300]
@@ -170,7 +176,8 @@ def cmd_llm(a):
         raise SystemExit("OPENROUTER_API_KEY тохируулаагүй байна.")
     rows, judged = load_answers(), load_judged()
     random.Random(0).shuffle(rows)  # системүүд ээлжлэн холилдоно
-    todo = [r for r in rows if a.redo or judged.get(r["id"], {}).get("llm_model") != a.judge_model]
+    todo = [r for r in rows if a.redo or judged.get(r["id"], {}).get("llm_model") != a.judge_model
+            or judged.get(r["id"], {}).get("llm_score") is None]  # өмнө уншиж чадаагүйг дахин
     print(f"{len(todo)} хариулт үнэлнэ (judge: {a.judge_model})")
     for i, r in enumerate(todo, 1):
         s, why = judge_one(a.judge_model, r["query"], r["final"], key)
@@ -265,7 +272,7 @@ def cmd_summary(a):
     agg["truncated_fail"] = df.groupby("system").obj_note.apply(lambda s: s.str.startswith("таслагдсан").sum())
     agg["mWh_gross"] = agg.joules_gross / 3.6
     agg["mWh_net"] = agg.joules / 3.6
-    agg["J_per_token_gross"] = df.groupby("system").apply(lambda d: d.joules_gross.sum() / d.new_tokens.sum())
+    agg["J_per_token_gross"] = df.groupby("system").joules_gross.sum() / df.groupby("system").new_tokens.sum()
     base = "baseline" if "baseline" in agg.index else None
     if base:
         for col in ("llm_score", "manual_score"):
@@ -276,6 +283,11 @@ def cmd_summary(a):
     print("\n=== Систем тус бүр (эрчим хүчний үндсэн үзүүлэлт: gross) ===")
     print(agg.round(3).T.to_string())
 
+    df["lang"] = df["query"].map(lambda q: "mn" if re.search("[\u0400-\u04FF]", q) else "en")
+    by_lang = df.pivot_table(index="lang", columns="system", values="llm_score", aggfunc=["mean", "count"])
+    if not by_lang.empty:
+        print("\n=== LLM оноо хэлээр (mn = монгол асуулга) ===")
+        print(by_lang.round(2).to_string())
     by_cat = df.pivot_table(index="true_cat", columns="system", values="llm_score", aggfunc="mean")
     if not by_cat.empty:
         print("\n=== LLM оноо ангиллаар ===")
