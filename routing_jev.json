@@ -1,0 +1,170 @@
+[
+ {
+  "true_cat": "general",
+  "routed": "general",
+  "conf": 1.0,
+  "router_usd": 2.2638e-05,
+  "router_sec": 0.3501110076904297,
+  "query": "Монгол улсын нийслэл хаана вэ?"
+ },
+ {
+  "true_cat": "general",
+  "routed": "general",
+  "conf": 1.0,
+  "router_usd": 2.2302e-05,
+  "router_sec": 0.27817559242248535,
+  "query": "Фотосинтез гэж юу вэ?"
+ },
+ {
+  "true_cat": "general",
+  "routed": "general",
+  "conf": 1.0,
+  "router_usd": 2.2806e-05,
+  "router_sec": 0.2567899227142334,
+  "query": "Яагаад тэнгэр цэнхэр харагддаг вэ?"
+ },
+ {
+  "true_cat": "code",
+  "routed": "code",
+  "conf": 1.0,
+  "router_usd": 2.2134e-05,
+  "router_sec": 0.26158714294433594,
+  "query": "Python-оор fibonacci функц бич"
+ },
+ {
+  "true_cat": "code",
+  "routed": "code",
+  "conf": 1.0,
+  "router_usd": 2.1882e-05,
+  "router_sec": 0.2549276351928711,
+  "query": "Write a SQL query to find duplicate emails"
+ },
+ {
+  "true_cat": "code",
+  "routed": "code",
+  "conf": 1.0,
+  "router_usd": 2.268e-05,
+  "router_sec": 0.2929253578186035,
+  "query": "JavaScript-ээр массив эрэмбэлэх функц бич"
+ },
+ {
+  "true_cat": "math",
+  "routed": "math",
+  "conf": 1.0,
+  "router_usd": 2.2554e-05,
+  "router_sec": 0.24866104125976562,
+  "query": "2x + 5 = 17 тэгшитгэлийг бод"
+ },
+ {
+  "true_cat": "math",
+  "routed": "math",
+  "conf": 1.0,
+  "router_usd": 2.2008e-05,
+  "router_sec": 0.2449193000793457,
+  "query": "Find the derivative of x^3 + 2x"
+ },
+ {
+  "true_cat": "math",
+  "routed": "math",
+  "conf": 1.0,
+  "router_usd": 2.2974e-05,
+  "router_sec": 0.2858157157897949,
+  "query": "Хэрвээ 3 алим 12 төгрөг бол 7 алим хэд вэ?"
+ },
+ {
+  "true_cat": "tools",
+  "routed": "code",
+  "conf": 0.59,
+  "router_usd": 2.3184e-05,
+  "router_sec": 0.24377918243408203,
+  "query": "Улаанбаатарын цаг агаарыг авах API дуудлага бич"
+ },
+ {
+  "true_cat": "tools",
+  "routed": "tools",
+  "conf": 1.0,
+  "router_usd": 2.205e-05,
+  "router_sec": 0.2228996753692627,
+  "query": "Create a calendar event tomorrow at 9am via tool call"
+ },
+ {
+  "true_cat": "tools",
+  "routed": "tools",
+  "conf": 0.99,
+  "router_usd": 2.205e-05,
+  "router_sec": 0.26201558113098145,
+  "query": "Send an email to Bat with subject Hello using a function call"
+ },
+ {
+  "true_cat": "docs",
+  "routed": "docs",
+  "conf": 1.0,
+  "router_usd": 2.2848e-05,
+  "router_sec": 0.2530074119567871,
+  "query": "Энэ гэрээний гол нөхцлүүдийг товчло: ..."
+ },
+ {
+  "true_cat": "docs",
+  "routed": "docs",
+  "conf": 1.0,
+  "router_usd": 2.2008e-05,
+  "router_sec": 0.2822847366333008,
+  "query": "Summarize the key points of a quarterly financial report"
+ },
+ {
+  "true_cat": "docs",
+  "routed": "general",
+  "conf": 0.25,
+  "router_usd": 2.2386e-05,
+  "router_sec": 0.2634131908416748,
+  "query": "Албан тоотын загвар бич"
+ },
+ {
+  "true_cat": "struct",
+  "routed": "struct",
+  "conf": 1.0,
+  "router_usd": 2.2092e-05,
+  "router_sec": 0.25250887870788574,
+  "query": "Output a JSON with fields name, age, city for a person"
+ },
+ {
+  "true_cat": "struct",
+  "routed": "struct",
+  "conf": 1.0,
+  "router_usd": 2.184e-05,
+  "router_sec": 0.2593257427215576,
+  "query": "Return YAML config for a web server"
+ },
+ {
+  "true_cat": "struct",
+  "routed": "struct",
+  "conf": 0.96,
+  "router_usd": 2.2848e-05,
+  "router_sec": 0.25326085090637207,
+  "query": "Тэмдэгт мөрийг JSON schema-д тохируулж гарга"
+ },
+ {
+  "true_cat": "write",
+  "routed": "write",
+  "conf": 1.0,
+  "router_usd": 2.2554e-05,
+  "router_sec": 0.24754071235656738,
+  "query": "Өөрийн танилцуулга эссэ бич"
+ },
+ {
+  "true_cat": "write",
+  "routed": "write",
+  "conf": 1.0,
+  "router_usd": 2.184e-05,
+  "router_sec": 0.2625086307525635,
+  "query": "Write a short story about a robot"
+ },
+ {
+  "true_cat": "write",
+  "routed": "write",
+  "conf": 0.92,
+  "router_usd": 2.3016e-05,
+  "router_sec": 0.2652149200439453,
+  "query": "Хамтрагч компанид талархлын захидал бич"
+ }
+]
