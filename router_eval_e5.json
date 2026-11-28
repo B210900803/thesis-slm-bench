@@ -1,0 +1,166 @@
+{
+ "backend": "e5",
+ "n_test": 35,
+ "accuracy": 0.9142857142857143,
+ "macro_f1": 0.9097402597402597,
+ "misroutes": [
+  {
+   "query": "Send an email to Bat with subject Hello using a function call",
+   "gold": "tools",
+   "pred": "code",
+   "conf": 0.422
+  },
+  {
+   "query": "Write a product description for a smart watch",
+   "gold": "write",
+   "pred": "tools",
+   "conf": 0.373
+  },
+  {
+   "query": "Шүлэг бичиж өг",
+   "gold": "write",
+   "pred": "docs",
+   "conf": 0.374
+  }
+ ],
+ "confusion": [
+  [
+   5,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   5,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   0,
+   5,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   1,
+   0,
+   4,
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   0,
+   0,
+   0,
+   5,
+   0,
+   0
+  ],
+  [
+   0,
+   0,
+   0,
+   0,
+   0,
+   5,
+   0
+  ],
+  [
+   0,
+   0,
+   0,
+   1,
+   1,
+   0,
+   3
+  ]
+ ],
+ "report": {
+  "general": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1-score": 1.0,
+   "support": 5.0
+  },
+  "code": {
+   "precision": 0.8333333333333334,
+   "recall": 1.0,
+   "f1-score": 0.9090909090909091,
+   "support": 5.0
+  },
+  "math": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1-score": 1.0,
+   "support": 5.0
+  },
+  "tools": {
+   "precision": 0.8,
+   "recall": 0.8,
+   "f1-score": 0.8,
+   "support": 5.0
+  },
+  "docs": {
+   "precision": 0.8333333333333334,
+   "recall": 1.0,
+   "f1-score": 0.9090909090909091,
+   "support": 5.0
+  },
+  "struct": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1-score": 1.0,
+   "support": 5.0
+  },
+  "write": {
+   "precision": 1.0,
+   "recall": 0.6,
+   "f1-score": 0.75,
+   "support": 5.0
+  },
+  "accuracy": 0.9142857142857143,
+  "macro avg": {
+   "precision": 0.9238095238095239,
+   "recall": 0.9142857142857143,
+   "f1-score": 0.9097402597402597,
+   "support": 35.0
+  },
+  "weighted avg": {
+   "precision": 0.9238095238095239,
+   "recall": 0.9142857142857143,
+   "f1-score": 0.9097402597402598,
+   "support": 35.0
+  }
+ },
+ "vs_jev": {
+  "n": 21,
+  "jev_accuracy": 0.9047619047619048,
+  "local_accuracy": 0.9523809523809523,
+  "jev_usd_per_query": 2.2414e-05,
+  "jev_sec_p50": 0.2593257427215576
+ },
+ "cost": {
+  "lat_ms_p50": 8.433202999981404,
+  "lat_ms_p95": 8.94742350000115,
+  "device": "cuda",
+  "joules_per_route": 0.024965269156223782,
+  "energy_source": "GPU NVML",
+  "idle_w": 30.08385551916181
+ },
+ "cv_mean": 0.9238095238095237,
+ "cv_std": 0.04616837959444124,
+ "n_train": 210
+}

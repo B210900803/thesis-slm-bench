@@ -1,0 +1,160 @@
+{
+ "backend": "hybrid",
+ "n_test": 35,
+ "accuracy": 0.9428571428571428,
+ "macro_f1": 0.9425685425685426,
+ "misroutes": [
+  {
+   "query": "Send an email to Bat with subject Hello using a function call",
+   "gold": "tools",
+   "pred": "code",
+   "conf": 0.569
+  },
+  {
+   "query": "Write a product description for a smart watch",
+   "gold": "write",
+   "pred": "tools",
+   "conf": 0.276
+  }
+ ],
+ "confusion": [
+  [
+   5,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   5,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   0,
+   5,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   1,
+   0,
+   4,
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   0,
+   0,
+   0,
+   5,
+   0,
+   0
+  ],
+  [
+   0,
+   0,
+   0,
+   0,
+   0,
+   5,
+   0
+  ],
+  [
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   4
+  ]
+ ],
+ "report": {
+  "general": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1-score": 1.0,
+   "support": 5.0
+  },
+  "code": {
+   "precision": 0.8333333333333334,
+   "recall": 1.0,
+   "f1-score": 0.9090909090909091,
+   "support": 5.0
+  },
+  "math": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1-score": 1.0,
+   "support": 5.0
+  },
+  "tools": {
+   "precision": 0.8,
+   "recall": 0.8,
+   "f1-score": 0.8,
+   "support": 5.0
+  },
+  "docs": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1-score": 1.0,
+   "support": 5.0
+  },
+  "struct": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1-score": 1.0,
+   "support": 5.0
+  },
+  "write": {
+   "precision": 1.0,
+   "recall": 0.8,
+   "f1-score": 0.8888888888888888,
+   "support": 5.0
+  },
+  "accuracy": 0.9428571428571428,
+  "macro avg": {
+   "precision": 0.9476190476190477,
+   "recall": 0.9428571428571428,
+   "f1-score": 0.9425685425685426,
+   "support": 35.0
+  },
+  "weighted avg": {
+   "precision": 0.9476190476190478,
+   "recall": 0.9428571428571428,
+   "f1-score": 0.9425685425685426,
+   "support": 35.0
+  }
+ },
+ "vs_jev": {
+  "n": 21,
+  "jev_accuracy": 0.9047619047619048,
+  "local_accuracy": 0.9523809523809523,
+  "jev_usd_per_query": 2.2414e-05,
+  "jev_sec_p50": 0.2593257427215576
+ },
+ "cost": {
+  "lat_ms_p50": 9.46235099999626,
+  "lat_ms_p95": 9.92176010000776,
+  "device": "cuda",
+  "joules_per_route": 0.02658690296499718,
+  "energy_source": "GPU NVML",
+  "idle_w": 30.558223937720662
+ },
+ "cv_mean": 0.9428571428571428,
+ "cv_std": 0.044160088073789065,
+ "n_train": 210
+}

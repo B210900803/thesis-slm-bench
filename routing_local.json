@@ -1,0 +1,191 @@
+[
+ {
+  "true_cat": "general",
+  "routed": "general",
+  "conf": 0.9274201003948686,
+  "router_usd": 0.0,
+  "router_sec": 0.011196315999995932,
+  "router_joules": 0.027457115155350324,
+  "query": "Монгол улсын нийслэл хаана вэ?"
+ },
+ {
+  "true_cat": "general",
+  "routed": "general",
+  "conf": 0.9536727059049247,
+  "router_usd": 0.0,
+  "router_sec": 0.010091487000011057,
+  "router_joules": 0.027457115155350324,
+  "query": "Фотосинтез гэж юу вэ?"
+ },
+ {
+  "true_cat": "general",
+  "routed": "general",
+  "conf": 0.9240618381581372,
+  "router_usd": 0.0,
+  "router_sec": 0.010476670000002741,
+  "router_joules": 0.027457115155350324,
+  "query": "Яагаад тэнгэр цэнхэр харагддаг вэ?"
+ },
+ {
+  "true_cat": "code",
+  "routed": "code",
+  "conf": 0.8774574645601821,
+  "router_usd": 0.0,
+  "router_sec": 0.010053583000001254,
+  "router_joules": 0.027457115155350324,
+  "query": "Python-оор fibonacci функц бич"
+ },
+ {
+  "true_cat": "code",
+  "routed": "code",
+  "conf": 0.7399762375731482,
+  "router_usd": 0.0,
+  "router_sec": 0.009921479000013278,
+  "router_joules": 0.027457115155350324,
+  "query": "Write a SQL query to find duplicate emails"
+ },
+ {
+  "true_cat": "code",
+  "routed": "code",
+  "conf": 0.850602290174048,
+  "router_usd": 0.0,
+  "router_sec": 0.009765549999997347,
+  "router_joules": 0.027457115155350324,
+  "query": "JavaScript-ээр массив эрэмбэлэх функц бич"
+ },
+ {
+  "true_cat": "math",
+  "routed": "math",
+  "conf": 0.9429368118880642,
+  "router_usd": 0.0,
+  "router_sec": 0.009843144000001303,
+  "router_joules": 0.027457115155350324,
+  "query": "2x + 5 = 17 тэгшитгэлийг бод"
+ },
+ {
+  "true_cat": "math",
+  "routed": "math",
+  "conf": 0.8146023695626785,
+  "router_usd": 0.0,
+  "router_sec": 0.010085315999958766,
+  "router_joules": 0.027457115155350324,
+  "query": "Find the derivative of x^3 + 2x"
+ },
+ {
+  "true_cat": "math",
+  "routed": "math",
+  "conf": 0.9109093731589195,
+  "router_usd": 0.0,
+  "router_sec": 0.009868546999996397,
+  "router_joules": 0.027457115155350324,
+  "query": "Хэрвээ 3 алим 12 төгрөг бол 7 алим хэд вэ?"
+ },
+ {
+  "true_cat": "tools",
+  "routed": "tools",
+  "conf": 0.7248517798522395,
+  "router_usd": 0.0,
+  "router_sec": 0.009905682000010074,
+  "router_joules": 0.027457115155350324,
+  "query": "Улаанбаатарын цаг агаарыг авах API дуудлага бич"
+ },
+ {
+  "true_cat": "tools",
+  "routed": "tools",
+  "conf": 0.6919657237617345,
+  "router_usd": 0.0,
+  "router_sec": 0.010125458999993953,
+  "router_joules": 0.027457115155350324,
+  "query": "Create a calendar event tomorrow at 9am via tool call"
+ },
+ {
+  "true_cat": "tools",
+  "routed": "code",
+  "conf": 0.5685358923511744,
+  "router_usd": 0.0,
+  "router_sec": 0.010047901000007187,
+  "router_joules": 0.027457115155350324,
+  "query": "Send an email to Bat with subject Hello using a function call"
+ },
+ {
+  "true_cat": "docs",
+  "routed": "docs",
+  "conf": 0.8395746637544494,
+  "router_usd": 0.0,
+  "router_sec": 0.009991384999977981,
+  "router_joules": 0.027457115155350324,
+  "query": "Энэ гэрээний гол нөхцлүүдийг товчло: ..."
+ },
+ {
+  "true_cat": "docs",
+  "routed": "docs",
+  "conf": 0.8588733786573051,
+  "router_usd": 0.0,
+  "router_sec": 0.009840078000024732,
+  "router_joules": 0.027457115155350324,
+  "query": "Summarize the key points of a quarterly financial report"
+ },
+ {
+  "true_cat": "docs",
+  "routed": "docs",
+  "conf": 0.7301551097050809,
+  "router_usd": 0.0,
+  "router_sec": 0.009866149999993468,
+  "router_joules": 0.027457115155350324,
+  "query": "Албан тоотын загвар бич"
+ },
+ {
+  "true_cat": "struct",
+  "routed": "struct",
+  "conf": 0.9204413167989844,
+  "router_usd": 0.0,
+  "router_sec": 0.009894712999994226,
+  "router_joules": 0.027457115155350324,
+  "query": "Output a JSON with fields name, age, city for a person"
+ },
+ {
+  "true_cat": "struct",
+  "routed": "struct",
+  "conf": 0.858394690028933,
+  "router_usd": 0.0,
+  "router_sec": 0.009771560999979556,
+  "router_joules": 0.027457115155350324,
+  "query": "Return YAML config for a web server"
+ },
+ {
+  "true_cat": "struct",
+  "routed": "struct",
+  "conf": 0.8668313861067076,
+  "router_usd": 0.0,
+  "router_sec": 0.009975145999987944,
+  "router_joules": 0.027457115155350324,
+  "query": "Тэмдэгт мөрийг JSON schema-д тохируулж гарга"
+ },
+ {
+  "true_cat": "write",
+  "routed": "write",
+  "conf": 0.7337593538964414,
+  "router_usd": 0.0,
+  "router_sec": 0.009857307000004312,
+  "router_joules": 0.027457115155350324,
+  "query": "Өөрийн танилцуулга эссэ бич"
+ },
+ {
+  "true_cat": "write",
+  "routed": "write",
+  "conf": 0.6775056648438652,
+  "router_usd": 0.0,
+  "router_sec": 0.009775495999974737,
+  "router_joules": 0.027457115155350324,
+  "query": "Write a short story about a robot"
+ },
+ {
+  "true_cat": "write",
+  "routed": "write",
+  "conf": 0.59143035836741,
+  "router_usd": 0.0,
+  "router_sec": 0.009749970000029862,
+  "router_joules": 0.027457115155350324,
+  "query": "Хамтрагч компанид талархлын захидал бич"
+ }
+]
