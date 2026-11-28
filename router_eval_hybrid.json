@@ -1,5 +1,6 @@
 {
  "backend": "hybrid",
+ "test_source": "01_queries.QUERIES",
  "n_test": 35,
  "accuracy": 0.9428571428571428,
  "macro_f1": 0.9425685425685426,
@@ -145,14 +146,6 @@
   "local_accuracy": 0.9523809523809523,
   "jev_usd_per_query": 2.2414e-05,
   "jev_sec_p50": 0.2593257427215576
- },
- "cost": {
-  "lat_ms_p50": 9.46235099999626,
-  "lat_ms_p95": 9.92176010000776,
-  "device": "cuda",
-  "joules_per_route": 0.02658690296499718,
-  "energy_source": "GPU NVML",
-  "idle_w": 30.558223937720662
  },
  "cv_mean": 0.9428571428571428,
  "cv_std": 0.044160088073789065,
