@@ -1,0 +1,8 @@
+query,category,author
+"Нар яагаад шар өнгөтэй харагддаг вэ?",general,example
+"Write a Python script that renames all .jpg files in a folder",code,example
+"Хэрвээ 4 дэвтэр 2000 төгрөг бол 9 дэвтэр хэд вэ?",math,example
+"Remind me to call my mom at 8pm",tools,example
+"Энэ хурлын протоколоос шийдвэрүүдийг гарга",docs,example
+"Return a JSON list of 3 cities with their population",struct,example
+"Хаврын тухай дөрвөн мөр шүлэг бич",write,example

@@ -1,6 +1,9 @@
-"""Туршилтын (TEST) асуулгууд - 7 ангилал x 5.
-Router-ийг эдгээр дээр СУРГАХГҮЙ. Зөвхөн үнэлгээ болон SLM-ийн эрчим хүчний хэмжилтэд ашиглана.
+"""Туршилтын (TEST) асуулгууд.
+  QUERIES       : бидний бичсэн 7 ангилал x 5 асуулга (SLM-ийн эрчим хүчний хэмжилтэд)
+  external_test : бусад хүмүүсийн бичсэн асуулга (external_test.csv) - router-ийн бие даасан үнэлгээ
+Router-ийг эдгээр дээр СУРГАХГҮЙ.
 """
+import csv
 
 CATEGORIES = ["general", "code", "math", "tools", "docs", "struct", "write"]
 
@@ -14,7 +17,38 @@ QUERIES = {
     "write": ["Өөрийн танилцуулга эссэ бич", "Write a short story about a robot", "Хамтрагч компанид талархлын захидал бич", "Write a product description for a smart watch", "Шүлэг бичиж өг"],
 }
 
+# Математикийн асуулгын зөв хариу (09_judge.py автоматаар шалгана). Жагсаалтын БҮХ хэсэг хариултад байх ёстой.
+MATH_REFERENCE = {
+    "2x + 5 = 17 тэгшитгэлийг бод": ["6"],
+    "Find the derivative of x^3 + 2x": ["3x^2", "2"],
+    "Хэрвээ 3 алим 12 төгрөг бол 7 алим хэд вэ?": ["28"],
+    "Solve x^2 - 5x + 6 = 0": ["2", "3"],
+}
 
-def test_set(per_cat=5):
-    """[(асуулга, ангилал), ...]"""
+EXTERNAL_CSV = "external_test.csv"
+
+
+def load_external(path=EXTERNAL_CSV):
+    """external_test.csv -> [(асуулга, ангилал), ...]
+    Баганууд: query,category[,author]. Ангилал нь CATEGORIES-ийн нэг байх ёстой."""
+    rows, bad = [], []
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        for line_no, r in enumerate(csv.DictReader(f), start=2):
+            q = (r.get("query") or "").strip()
+            c = (r.get("category") or "").strip().lower()
+            if not q:
+                continue
+            if c in CATEGORIES:
+                rows.append((q, c))
+            else:
+                bad.append((line_no, c, q))
+    if bad:
+        print(f"АНХААР: {path}-д буруу ангилалтай {len(bad)} мөр алгасав, жишээ: {bad[:3]}")
+    return rows
+
+
+def test_set(per_cat=5, path=None):
+    """[(асуулга, ангилал), ...]  path өгвөл тэр CSV-ээс, үгүй бол QUERIES-ээс."""
+    if path:
+        return load_external(path)
     return [(q, c) for c in CATEGORIES for q in QUERIES[c][:per_cat]]

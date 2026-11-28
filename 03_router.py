@@ -197,15 +197,28 @@ def measure_route_cost(router, queries, seconds=10.0, idle_sec=5.0):
     return res
 
 
-def evaluate(router, measure=True):
+def jev_on(test):
+    """Jev-ийг тухайн тестийн асуулга бүр дээр дуудаж (API төлбөртэй, ~$0.00002/асуулга) харьцуулах."""
+    jroute = importlib.import_module("07_jev_router").route
+    rows = []
+    for q, c in test:
+        cat, conf, usd, sec = jroute(q)
+        rows.append(dict(query=q, true_cat=c, routed=cat, conf=conf, router_usd=usd, router_sec=sec))
+    return rows
+
+
+def evaluate(router, measure=True, test_path=None, with_jev=False):
     from sklearn.metrics import classification_report, confusion_matrix, f1_score
 
-    test = test_set()
+    test = test_set(path=test_path)
+    if not test:
+        raise SystemExit(f"Тестийн өгөгдөл хоосон: {test_path}")
     texts, gold = [q for q, _ in test], [c for _, c in test]
     pred = router.predict(texts)
     pcat = [c for c, _ in pred]
     rep = dict(
         backend=router.backend,
+        test_source=test_path or "01_queries.QUERIES",
         n_test=len(test),
         accuracy=float(np.mean(np.array(pcat) == np.array(gold))),
         macro_f1=float(f1_score(gold, pcat, average="macro")),
@@ -213,9 +226,15 @@ def evaluate(router, measure=True):
         confusion=confusion_matrix(gold, pcat, labels=CATEGORIES).tolist(),
         report=classification_report(gold, pcat, labels=CATEGORIES, zero_division=0, output_dict=True),
     )
-    # Jev-тэй ЯГ ИЖИЛ асуулгууд дээр харьцуулах (routing_jev.json байвал)
-    if os.path.exists("routing_jev.json"):
+    # Jev-тэй ЯГ ИЖИЛ асуулгууд дээр харьцуулах: --with-jev бол яг энэ тест дээр шинээр дуудна,
+    # үгүй бол өмнөх routing_jev.json-ийг ашиглана (байвал)
+    jr = None
+    if with_jev:
+        jr = jev_on(test)
+        json.dump(jr, open(f"routing_jev_{'external' if test_path else 'internal'}.json", "w"), ensure_ascii=False, indent=1)
+    elif os.path.exists("routing_jev.json") and not test_path:
         jr = json.load(open("routing_jev.json"))
+    if jr:
         mine = router.predict([r["query"] for r in jr])
         rep["vs_jev"] = dict(
             n=len(jr),
@@ -230,7 +249,7 @@ def evaluate(router, measure=True):
 
 
 def print_report(rep):
-    print(f"\n=== backend: {rep['backend']} ===")
+    print(f"\n=== backend: {rep['backend']}  (тест: {rep['test_source']}) ===")
     if "cv_mean" in rep:
         print(f"CV (сургалт, 5-fold): {rep['cv_mean']:.1%} ± {rep['cv_std']:.1%}")
     print(f"Тест: нарийвчлал {rep['accuracy']:.1%}, macro-F1 {rep['macro_f1']:.3f}  (n={rep['n_test']})")
@@ -250,13 +269,15 @@ def print_report(rep):
 
 # ----------------------------------------------------------------------------- CLI
 def _train(backend, args, e5=None):
-    train, test = train_set(), test_set()
-    check_leakage(train, test)
+    train = train_set()
+    check_leakage(train, test_set())
+    if args.test:
+        check_leakage(train, test_set(path=args.test))
     texts, labels = [q for q, _ in train], [c for _, c in train]
     kw = dict(C=args.C, threshold=args.threshold)
     cv_m, cv_s = cross_validate(backend, texts, labels, e5=e5, **kw)
     router = LocalRouter(backend, e5=e5, **kw).fit(texts, labels)
-    rep = evaluate(router, measure=not args.no_measure)
+    rep = evaluate(router, measure=not args.no_measure, test_path=args.test, with_jev=args.with_jev)
     rep.update(cv_mean=cv_m, cv_std=cv_s, n_train=len(train))
     return router, rep
 
@@ -270,11 +291,14 @@ def main():
         p.add_argument("--threshold", type=float, default=0.0, help="үүнээс бага итгэлтэй бол general SLM руу")
         p.add_argument("--no-measure", action="store_true", help="хугацаа/эрчим хүч хэмжихгүй")
         p.add_argument("--out", default="router.joblib")
+        p.add_argument("--test", default=None, help="гадны тест CSV (жишээ: external_test.csv)")
+        p.add_argument("--with-jev", action="store_true", help="Jev-ийг яг энэ тест дээр дуудаж харьцуулах (API төлбөртэй)")
         if name == "train":
             p.add_argument("--backend", choices=BACKENDS, default="e5")
         else:
             p.add_argument("--backends", default=",".join(BACKENDS))
     p = sub.add_parser("eval"); p.add_argument("--path", default="router.joblib")
+    p.add_argument("--test", default=None); p.add_argument("--with-jev", action="store_true")
     p = sub.add_parser("route"); p.add_argument("text", nargs="+"); p.add_argument("--path", default="router.joblib")
     args = ap.parse_args()
 
@@ -314,7 +338,9 @@ def main():
         print(f"\nШилдэг backend: {best} -> {args.out}")
 
     elif args.cmd == "eval":
-        rep = evaluate(LocalRouter.load(args.path))
+        rep = evaluate(LocalRouter.load(args.path), test_path=args.test, with_jev=args.with_jev)
+        tag = "external" if args.test else "internal"
+        json.dump(rep, open(f"router_eval_{tag}.json", "w"), ensure_ascii=False, indent=1)
         print_report(rep)
 
     elif args.cmd == "route":
