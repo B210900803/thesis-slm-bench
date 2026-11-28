@@ -1,0 +1,706 @@
+system,decoding,lang_hint,query_set,true_cat,routed,repo,query,final,new_tokens,truncated,sec,joules,joules_gross,idle_w,j_per_token,id,obj_pass,obj_note,llm_score,llm_reason,llm_model,manual_score,obj_pass_num,lang
+baseline,recommended,on,en,general,baseline,google/gemma-3-27b-it,What is the capital of Mongolia?,Ulaanbaatar.,7,False,1.2031139570001415,41.70522513082443,79.05662536078157,31.045604626755022,5.95788930440349,baseline::What is the capital of Mongolia?,,-,5.0,"Ulaanbaatar is the correct capital of Mongolia, and the question was in English, so a brief English answer is fine.",anthropic/claude-sonnet-5.5,,,en
+baseline,recommended,on,en,general,baseline,google/gemma-3-27b-it,What is photosynthesis?,"Photosynthesis is the process used by plants, algae, and some bacteria to convert light energy into chemical energy in the form of sugars (glucose). 
+
+**Here's the simple equation:**
+
+**Carbon Dioxide + Water + Light Energy → Glucose + Oxygen**
+
+Essentially, plants use sunlight to turn CO2 and water into food (sugar) and release oxygen as a byproduct. It's how most life on Earth gets energy!",90,False,14.23157507499991,524.9883737665338,966.8162267609624,31.045604626755022,5.833204152961486,baseline::What is photosynthesis?,,-,4.0,"Accurate and clear definition with the correct overall equation, but it omits details such as chloroplasts and chlorophyll, the light-dependent and light-independent stages, and the balanced chemical formula.",anthropic/claude-sonnet-5.5,,,en
+baseline,recommended,on,en,general,baseline,google/gemma-3-27b-it,Why does the sky look blue?,"The sky looks blue because of a phenomenon called **Rayleigh scattering**. 
+
+Here's the breakdown:
+
+* **Sunlight is made of all colors.**
+* **Air molecules scatter blue light *more* than other colors** because it travels as shorter, smaller waves.
+* **This scattered blue light spreads across the sky**, making it appear blue to our eyes. 
+
+Essentially, blue light is bounced around more in the atmosphere, so we see it everywhere we look!",101,False,16.30580182200015,618.9280695566093,1125.1515460446476,31.045604626755022,6.1280006886793,baseline::Why does the sky look blue?,,-,4.0,"Correctly explains Rayleigh scattering and why blue scatters more, but omits why the sky isn't violet and why sunsets are red, and ""smaller waves"" is slightly loose.",anthropic/claude-sonnet-5.5,,,en
+baseline,recommended,on,en,code,baseline,google/gemma-3-27b-it,Write a fibonacci function in Python,"```python
+def fibonacci(n):
+  """"""
+  Calculates the nth Fibonacci number.
+
+  Args:
+    n: The index of the desired Fibonacci number (starting from 0).
+
+  Returns:
+    The nth Fibonacci number.
+  """"""
+  if n <= 1:
+    return n
+  else:
+    return fibonacci(n-1) + fibonacci(n-2)
+```",94,False,14.932630706000054,588.0553327792818,1051.6478817151012,31.045604626755022,6.255907795524275,baseline::Write a fibonacci function in Python,True,python синтакс ok,4.0,"The function is correct and documented, but the naive recursion runs in exponential time, and the answer gives no iterative or memoized alternative and no usage example.",anthropic/claude-sonnet-5.5,,1.0,en
+baseline,recommended,on,en,code,baseline,google/gemma-3-27b-it,Write a SQL query to find duplicate emails,"```sql
+SELECT email
+FROM your_table_name
+GROUP BY email
+HAVING COUNT(email) > 1;
+```
+
+**Explanation:**
+
+*   `SELECT email`:  Selects the email address.
+*   `FROM your_table_name`: Specifies the table containing the email addresses.  Replace `your_table_name` with the actual table name.
+*   `GROUP BY email`: Groups rows with the same email address together.
+*   `HAVING COUNT(email) > 1`: Filters the groups to only include those where the count of email addresses in the group is greater than 1, indicating duplicates.",139,False,21.84646826299968,875.1962530099629,1553.4330691940024,31.045604626755022,6.2963759209349845,baseline::Write a SQL query to find duplicate emails,,-,5.0,"Correct, standard GROUP BY/HAVING query to find duplicate emails, with a clear explanation and a note to replace the table name.",anthropic/claude-sonnet-5.5,,,en
+baseline,recommended,on,en,code,baseline,google/gemma-3-27b-it,Write a JavaScript function that sorts an array,"```javascript
+function sortArray(arr) {
+  return arr.sort((a, b) => a - b); // For numerical sorting
+  // Or:
+  // return arr.sort(); // For alphabetical (string) sorting
+}
+
+// Example Usage:
+const numbers = [5, 2, 8, 1, 9];
+const sortedNumbers = sortArray(numbers);
+console.log(sortedNumbers); // Output: [1, 2, 5, 8, 9]
+
+const strings = [""banana"", ""apple"", ""cherry""];
+const sortedStrings = sortArray(strings); 
+console.log(sortedStrings); // Output: [ 'apple', 'banana', 'cherry' ]
+```
+
+**Explanation:**
+
+*   **`arr.sort()`**:  This is the built-in JavaScript method for sorting arrays.
+*   **`(a, b) => a - b`**: This is a comparison function used for numerical sorting.
+    *   If `a - b` is negative, `a` is placed before `b`.
+    *   If `a - b` is positive, `b` is placed before `a`.
+    *   If `a - b` is zero, the order remains unchanged.
+*   **`arr.sort()` (without a comparison function)**: When used without a comparison function, it sorts elements alphabetically (based on their Unicode code point values). This works fine for strings but may not produce the desired result for numbers (e.g., it might treat `10` as less than `2`).",344,False,53.71248746399988,2120.7648682545832,3788.301517581459,31.045604626755022,6.1650141519028585,baseline::Write a JavaScript function that sorts an array,,-,3.0,"The numeric sort is correct, but the string example calls the same `a - b` function, which returns NaN for strings and leaves them unsorted, so the claimed output is wrong. The function also mutates the input array without saying so, and the string alternative is only left as a comment.",anthropic/claude-sonnet-5.5,,,en
+baseline,recommended,on,en,math,baseline,google/gemma-3-27b-it,Solve the equation 2x + 5 = 17,x = 6,6,False,1.00233643699994,38.72406690572606,69.84220763181654,31.045604626755022,6.454011150954344,baseline::Solve the equation 2x + 5 = 17,True,зөв,5.0,x = 6 is correct (2·6+5=17); the answer is brief but the problem is trivial.,anthropic/claude-sonnet-5.5,,1.0,en
+baseline,recommended,on,en,math,baseline,google/gemma-3-27b-it,Find the derivative of x^3 + 2x,3x² + 2,9,False,1.5029868550000174,56.455432164320655,103.11656782386117,31.045604626755022,6.272825796035629,baseline::Find the derivative of x^3 + 2x,True,зөв,5.0,"The derivative of x^3 + 2x is 3x^2 + 2, which is correct and directly answers the question.",anthropic/claude-sonnet-5.5,,1.0,en
+baseline,recommended,on,en,math,baseline,google/gemma-3-27b-it,"If 3 apples cost 12 tugriks, how much do 7 apples cost?","28 tugriks.
+
+**(Explanation: One apple costs 12/3 = 4 tugriks. Therefore, 7 apples cost 7 * 4 = 28 tugriks.)**",43,False,6.814917952000087,263.63526856387875,475.20851686544853,31.045604626755022,6.131052757299506,"baseline::If 3 apples cost 12 tugriks, how much do 7 apples cost?",True,зөв,5.0,"Correct: 12/3 = 4 per apple, and 7 × 4 = 28 tugriks, with a clear explanation.",anthropic/claude-sonnet-5.5,,1.0,en
+baseline,recommended,on,en,tools,baseline,google/gemma-3-27b-it,Write an API call to get the weather in Ulaanbaatar,"```
+https://api.openweathermap.org/data/2.5/weather?q=Ulaanbaatar,mn&appid={YOUR_API_KEY}&units=metric
+```
+
+**Explanation:**
+
+*   **`https://api.openweathermap.org/data/2.5/weather`**:  OpenWeatherMap's current weather API endpoint.
+*   **`q=Ulaanbaatar,mn`**: Specifies the city (Ulaanbaatar) and country code (mn - Mongolia).
+*   **`appid={YOUR_API_KEY}`**:  Replace `{YOUR_API_KEY}` with your actual OpenWeatherMap API key (you'll need to sign up for a free account to get one).
+*   **`units=metric`**:  Requests the temperature in Celsius.  Use `units=imperial` for Fahrenheit.",185,False,29.071488243000204,1132.952502231542,2035.4944321350833,31.045604626755022,6.124067579629957,baseline::Write an API call to get the weather in Ulaanbaatar,,-,4.0,"The OpenWeatherMap URL is valid and the parameters are explained correctly, but it gives no code example (e.g., curl or Python), no sample response, and no mention of alternatives.",anthropic/claude-sonnet-5.5,,,en
+baseline,recommended,on,en,tools,baseline,google/gemma-3-27b-it,Create a calendar event tomorrow at 9am via tool call,"```tool_code
+CREATE_CALENDAR_EVENT tomorrow 9:00am ""Meeting""
+```",25,False,4.008688006999819,154.3951796447722,278.8473225821032,31.045604626755022,6.175807185790888,baseline::Create a calendar event tomorrow at 9am via tool call,,-,2.0,"The answer invents a nonexistent tool-call syntax and a placeholder title instead of a real structured call. It has no date resolution, timezone, or confirmation, so it is unlikely to work.",anthropic/claude-sonnet-5.5,,,en
+baseline,recommended,on,en,tools,baseline,google/gemma-3-27b-it,Send an email to Bat with subject Hello using a function call,"```python
+def send_email(recipient, subject, body):
+  """"""Simulates sending an email.""""""
+  print(f""Sending email to: {recipient}"")
+  print(f""Subject: {subject}"")
+  print(f""Body: {body}"")
+  # In a real application, you'd use a library like smtplib here.
+
+send_email(""Bat"", ""Hello"", ""This is the email body."")
+```
+
+**Explanation:**
+
+The code defines a function `send_email` that takes the recipient, subject, and body as arguments.  It then *prints* the information, simulating sending an email. In a production environment, you would replace the `print` statements with code using a library like `smtplib` to actually send the email. The last line *calls* the function with the specified details, effectively sending the ""email"" to ""Bat"" with the subject ""Hello"".",198,False,30.969516639000176,1231.401591118193,2192.8689601743035,31.045604626755022,6.219199955142389,baseline::Send an email to Bat with subject Hello using a function call,,-,3.0,"It defines and calls a simulated send_email function with the correct recipient and subject, but it only prints and sends nothing, and it invents a body and doesn't use any real tool/function-calling format.",anthropic/claude-sonnet-5.5,,,en
+baseline,recommended,on,en,docs,baseline,google/gemma-3-27b-it,Summarize the main terms of this contract: ...,"Please **paste the contract text** here! I need the content of the contract to be able to summarize its main terms. 
+
+Just copy and paste the text into our chat, and I will do my best to provide a clear and concise summary.",53,False,8.318822395000097,330.45987870135673,588.7227497367251,31.045604626755022,6.235092050968995,baseline::Summarize the main terms of this contract: ...,,-,4.0,"The user's message contains only a placeholder ('...') with no contract text, so asking for the text is the correct response; it is clear and helpful, though it could mention what details it will extract.",anthropic/claude-sonnet-5.5,,,en
+baseline,recommended,on,en,docs,baseline,google/gemma-3-27b-it,Summarize the key points of a quarterly financial report,"Okay, here's a summary of key points to look for in a quarterly financial report, broken down for clarity:
+
+**1. Top Line: Revenue/Sales**
+
+*   **How much revenue did the company generate?** (Compare to previous quarter & same quarter last year - is it growing, shrinking, or flat?)
+*   **What drove the revenue change?** (Volume, price, new products, market conditions?)
+
+**2. Profitability:**
+
+*   **Gross Profit:** Revenue - Cost of Goods Sold.  (Indicates efficiency of production/service delivery)
+*   **Operating Income:** Profit *before* interest & taxes. (Core business profitability)
+*   **Net Income:**  The ""bottom line"" - profit after *all* expenses. (Most watched number)
+*   **Margins:** (Gross Margin, Operating Margin, Net Margin) -  Profit as a percentage of revenue.  *Important for comparing to competitors and tracking trends.*
+
+**3. Key Ratios & Metrics:**
+
+*   **Earnings Per Share (EPS):** Net Income / Shares Outstanding. (Profit allocated to each share)
+*   **Debt-to-Equity Ratio:**  How much debt vs. equity the company uses for funding. (Risk assessment)
+*   **Cash Flow:**  How much cash the company is generating. (Critical for operations, investments, and dividends)
+*   **Other Industry-Specific Metrics:** (e.g., Monthly Active Users for a tech company, Same-Store Sales for retail)
+
+**4.  Looking Forward (Guidance):**
+
+*   **What is the company's outlook for the *next* quarter/year?** (Revenue projections, profit expectations)
+*   **Any significant changes in strategy or market conditions mentioned?**
+
+
+
+**In a nutshell: A good summary answers:**
+
+*   **Did the company make more or less money than expected?**
+*   **Is the company profitable?**
+*   **Is the company financially healthy?**
+*   **What does the company expect for the future?**
+
+
+
+**Where to find this info:**  Look for the ""Management's Discussion and Analysis"" (MD&A) section of the report, and focus on key highlights and comparisons.",479,False,74.65915707500017,2978.966750388033,5296.805422705288,31.045604626755022,6.219137265945789,baseline::Summarize the key points of a quarterly financial report,,-,4.0,"The answer is accurate and well organized, covering revenue, profitability, ratios, cash flow, and guidance, but it is a generic checklist rather than a summary of an actual report (none was supplied), and it omits balance sheet details, risks, and segment performance.",anthropic/claude-sonnet-5.5,,,en
+baseline,recommended,on,en,docs,baseline,google/gemma-3-27b-it,Write a template for an official letter,"## Official Letter Template
+
+```
+[Your Name/Organization Name]
+[Your Address]
+[Your City, State, Zip Code]
+[Your Phone Number]
+[Your Email Address]
+
+[Date]
+
+[Recipient Name/Organization Name]
+[Recipient Address]
+[Recipient City, State, Zip Code]
+
+**Subject: [Clear and Concise Subject Line]**
+
+Dear [Recipient Name/Title - or ""To Whom It May Concern"" if unknown],
+
+[**Body of Letter:**  Clearly state your purpose. Use concise paragraphs. Be professional and polite. Include relevant details and supporting information.]
+
+[**Closing:**  State any desired action or follow-up.  Express gratitude if appropriate.]
+
+Sincerely, 
+
+[Your Typed Name]
+[Your Title (if applicable)]
+
+[Signature (if sending a physical letter)]
+```
+
+**Key Considerations:**
+
+* **Font:** Times New Roman or Arial, 12pt.
+* **Margins:** 1 inch on all sides.
+* **Spacing:** Single-spaced paragraphs, double-spaced between paragraphs.",230,False,35.97488205899981,1423.1584552452885,2540.0204201431393,31.045604626755022,6.187645457588211,baseline::Write a template for an official letter,,-,4.0,"Provides a correct, usable standard official letter template with sender and recipient blocks, subject line, salutation, body, closing, and formatting tips; minor flaws include the signature placed after the typed name, markdown bold inside a code block, and no enclosure/CC lines or sample body stru",anthropic/claude-sonnet-5.5,,,en
+baseline,recommended,on,en,struct,baseline,google/gemma-3-27b-it,"Output a JSON with fields name, age, city for a person","```json
+{
+  ""name"": ""John Doe"",
+  ""age"": 30,
+  ""city"": ""New York""
+}
+```",37,False,5.912478699000076,230.36826156618514,413.9247376194524,31.045604626755022,6.226169231518517,"baseline::Output a JSON with fields name, age, city for a person",True,json ok,5.0,"The answer is valid JSON with exactly the requested fields (name, age, city) and sensible values, presented clearly.",anthropic/claude-sonnet-5.5,,1.0,en
+baseline,recommended,on,en,struct,baseline,google/gemma-3-27b-it,Return YAML config for a web server,"```yaml
+# Basic web server configuration
+server:
+  port: 8080
+  host: 0.0.0.0 # Listen on all interfaces
+
+# Logging
+logging:
+  level: INFO
+  format: '%(asctime)s - %(levelname)s - %(message)s'
+
+# Static files
+static_files:
+  directory: /var/www/html
+
+# Routes (example)
+routes:
+  - path: /
+    handler: index.html
+  - path: /api/data
+    handler: api.py
+```",129,False,20.244916588999786,790.4504561045981,1418.9661322283193,31.045604626755022,6.12752291553952,baseline::Return YAML config for a web server,True,yaml ok,4.0,"The answer gives valid, readable YAML with sensible web server settings (port, host, logging, static files, routes). It is generic, though, and omits common options such as SSL/TLS, timeouts, workers, and CORS, and it does not note that the schema is illustrative.",anthropic/claude-sonnet-5.5,,1.0,en
+baseline,recommended,on,en,struct,baseline,google/gemma-3-27b-it,Format a string so that it matches a JSON schema,"```python
+import json
+from jsonschema import validate, ValidationError
+
+def format_to_json(data, schema):
+  """"""
+  Formats data to conform to a JSON schema.  Returns formatted data 
+  or raises a ValidationError if formatting isn't possible.
+  """"""
+  try:
+    validate(instance=data, schema=schema)
+    return data  # Already valid
+  except ValidationError as e:
+    # Add basic formatting logic here based on the schema errors. 
+    # This is highly schema-specific and needs customization.
+    # Example:  For type errors, attempt a conversion:
+    if ""is not of type"" in str(e):
+        expected_type = e.message.split("" "")[3] #extract type
+        try:
+            if expected_type == ""integer"":
+                return int(data)
+            elif expected_type == ""number"":
+                return float(data)
+            elif expected_type == ""boolean"":
+                return bool(data)
+        except ValueError:
+            raise e  # Conversion failed, re-raise original error
+
+    # Add more error-specific formatting logic as needed
+    raise e  # If formatting isn't possible, re-raise the error
+
+
+
+# Example Usage
+schema = {
+    ""type"": ""object"",
+    ""properties"": {
+        ""name"": {""type"": ""string""},
+        ""age"": {""type"": ""integer""},
+        ""isActive"": {""type"": ""boolean""}
+    },
+    ""required"": [""name"", ""age""]
+}
+
+data = {""name"": ""Alice"", ""age"": ""30"", ""isActive"": ""true""} # Age is string, isActive is string
+
+try:
+  formatted_data = format_to_json(data, schema)
+  print(json.dumps(formatted_data, indent=2))
+except ValidationError as e:
+  print(f""Validation Error: {e}"")
+```
+
+**Explanation:**
+
+1. **`jsonschema` library:**  Uses `jsonschema` to validate against the schema.  Install with `pip install jsonschema`.
+2. **`validate()`:** Attempts to validate the input data against the schema.
+3. **Error Handling:** Catches `ValidationError` if the data doesn't match.
+4. **Formatting Logic (Crucial):",512,True,80.06983704000004,3194.383869099355,5680.200372371901,31.045604626755022,6.239030994334677,baseline::Format a string so that it matches a JSON schema,,таслагдсан (json parse алдаа),2.0,"The code is buggy and wouldn't work on its example: the error is about the 'age' property inside an object, so converting the whole dict with int() raises TypeError, and message parsing is wrong; bool('false') is also wrong. The answer is also cut off and ignores the string input from the question.",anthropic/claude-sonnet-5.5,,,en
+baseline,recommended,on,en,write,baseline,google/gemma-3-27b-it,Write an essay introducing yourself,"## A Digital Introduction
+
+Hello. I am Gemma, a large language model created by the Gemma team at Google DeepMind. I'm an open-weights AI assistant, meaning my underlying code is widely available for public use. 
+
+Essentially, I am designed to take text *and* images as input and generate text as output. I've been trained on a massive dataset of text and code, allowing me to communicate and generate human-like text in response to a wide range of prompts and questions. 
+
+Unlike some AI, I don't have access to tools like search or real-time information. My knowledge is based on the data I was trained on. I'm still under development, but I strive to be a helpful and informative resource, capable of tasks like writing, translating, and summarizing. 
+
+I look forward to interacting with you and demonstrating what I can do!",184,False,28.86138078399972,1141.9152293687384,2037.9342461710187,31.045604626755022,6.206061029177926,baseline::Write an essay introducing yourself,,-,3.0,"It is a clear self-introduction with plausible facts (Gemma, Google DeepMind, open weights), but it is short and reads more like a brief profile than a full essay, and the text-and-image input claim and the 'code is widely available' wording are slightly imprecise.",anthropic/claude-sonnet-5.5,,,en
+baseline,recommended,on,en,write,baseline,google/gemma-3-27b-it,Write a short story about a robot,"Unit 734, designated “Custodian,” swept the polished floors of the museum, its optical sensors cataloging dust motes. It wasn’t programmed for appreciation, but the sunlight glinting off the ancient Egyptian gold *registered*. One day, a little girl, Elara, started leaving Custodian small, colorful drawings near the charging station. 
+
+Custodian’s programming didn’t allow for interaction, but it *began* subtly adjusting its route to pass Elara more often. When a museum director threatened to discard the drawings as “litter,” Custodian emitted a low, unexpected hum – a sound outside its defined parameters. The director, startled, left the drawings alone.
+
+Elara smiled at Custodian. “You saved them!” 
+
+Custodian continued its route, silently sweeping. It still wasn’t programmed for appreciation, but the warmth in Elara’s voice… that didn’t *register* as dust. It registered as something else entirely.",203,False,32.06841136799994,1257.5668356015171,2253.1500559405795,31.045604626755022,6.194910520204518,baseline::Write a short story about a robot,,-,4.0,"A short, coherent story with a clear arc and a nice emotional ending, though some details (the director's reaction, the drawings' motivation) are slightly thin.",anthropic/claude-sonnet-5.5,,,en
+baseline,recommended,on,en,write,baseline,google/gemma-3-27b-it,Write a thank-you letter to a partner company,"[Your Company Letterhead]
+
+[Date]
+
+[Partner Company Name]
+[Partner Company Address]
+
+**Subject: Thank You for a Successful Partnership**
+
+Dear [Contact Person Name],
+
+On behalf of [Your Company Name], I want to express our sincere gratitude for your partnership on [Project/Initiative]. Your team's [specific contribution - e.g., expertise, dedication, support] was instrumental in [positive outcome - e.g., achieving our goals, a successful launch]. 
+
+We value our relationship and look forward to future collaborations.
+
+Sincerely,
+
+[Your Name]
+[Your Title]
+
+
+
+**Optional additions (keep it concise!):**
+
+*  Mention a specific positive detail. (""We especially appreciated your quick turnaround on..."")
+*  If appropriate, mention future plans. (""We're excited to discuss potential opportunities for..."")",181,False,28.46114777799994,1118.6353942802943,2002.2289354197276,31.045604626755022,6.180306045747483,baseline::Write a thank-you letter to a partner company,,-,3.0,"It is a usable template with correct structure, but it is very brief and generic, and the optional-additions tips are thin; a fuller, warmer letter with more specifics would be more helpful.",anthropic/claude-sonnet-5.5,,,en
+slm_local,recommended,on,en,general,general,Qwen/Qwen3-4B,What is the capital of Mongolia?,Ulaanbaatar.,7,False,0.601457277999998,5.916422771729941,23.12974996914008,28.619368036660774,0.8452032531042774,slm_local::What is the capital of Mongolia?,,-,5.0,"Correct and complete: Ulaanbaatar is the capital of Mongolia, and the question was in English so English is appropriate.",anthropic/claude-sonnet-5.5,,,en
+slm_local,recommended,on,en,general,general,Qwen/Qwen3-4B,What is photosynthesis?,"Photosynthesis is the process by which plants, algae, and some bacteria convert light energy, usually from the sun, into chemical energy stored in glucose. It occurs in the chloroplasts of plant cells and involves the absorption of carbon dioxide and water, with the help of sunlight, to produce glucose and oxygen. The general equation is: 6CO₂ + 6H₂O + light → C₆H₁₂O₆ + 6O₂.",96,False,7.216614172999925,102.71273762469536,309.24767462036255,28.619368036660774,1.0699243502572433,slm_local::What is photosynthesis?,,-,5.0,"Accurate, clear definition covering organisms, location, inputs, outputs and the correct balanced equation; it omits the light and dark reaction stages, but this is a minor gap for a basic question.",anthropic/claude-sonnet-5.5,,,en
+slm_local,recommended,on,en,general,general,Qwen/Qwen3-4B,Why does the sky look blue?,"The sky appears blue due to a phenomenon called Rayleigh scattering. Sunlight, which is white light, consists of different colors, each with different wavelengths. Blue light (shorter wavelength) is scattered more by the molecules in the atmosphere than red light (longer wavelength). This scattered blue light is scattered in all directions, making the sky appear blue to observers on the ground.",77,False,5.71222054299983,81.4110362007305,244.8911782274169,28.619368036660774,1.0572861844250716,slm_local::Why does the sky look blue?,,-,4.0,"Correctly explains Rayleigh scattering and the wavelength dependence; it omits why the sky isn't violet (solar spectrum and eye sensitivity) and the 1/λ^4 dependence, but is accurate and clear.",anthropic/claude-sonnet-5.5,,,en
+slm_local,recommended,on,en,code,code,Qwen/Qwen2.5-Coder-3B-Instruct,Write a fibonacci function in Python,"Certainly! Below is a simple implementation of the Fibonacci sequence in Python:
+
+```python
+def fibonacci(n):
+    if n <= 0:
+        return []
+    elif n == 1:
+        return [0]
+    elif n == 2:
+        return [0, 1]
+    
+    fib_sequence = [0, 1]
+    for i in range(2, n):
+        next_value = fib_sequence[-1] + fib_sequence[-2]
+        fib_sequence.append(next_value)
+    
+    return fib_sequence
+
+# Example usage:
+n = 10
+print(fibonacci(n))
+```
+
+This function `fibonacci` takes an integer `n` as input and returns a list containing the first `n` numbers of the Fibonacci sequence. It handles the base cases where `n` is 0, 1, or 2 separately. For larger values of `n`, it uses a loop to calculate each subsequent number by summing the last two numbers in the sequence.",204,False,12.92815858699987,164.0756053455916,534.0713339832572,28.619368036660774,0.8042921830666255,slm_local::Write a fibonacci function in Python,True,python синтакс ok,4.0,"The code is correct and clearly explained, returning the first n Fibonacci numbers, but it only covers the list-returning variant and doesn't mention alternatives such as returning the nth number or recursion.",anthropic/claude-sonnet-5.5,,1.0,en
+slm_local,recommended,on,en,code,code,Qwen/Qwen2.5-Coder-3B-Instruct,Write a SQL query to find duplicate emails,"To find duplicate emails in a database, you can use the following SQL query:
+
+```sql
+SELECT email
+FROM your_table_name
+GROUP BY email
+HAVING COUNT(*) > 1;
+```
+
+This query selects the `email` column from the specified table (`your_table_name`) and groups the results by the `email` field. The `HAVING` clause is used to filter groups where the count of email addresses is greater than 1, indicating that there are duplicates.",99,False,6.213466618999973,82.61468385359453,260.44017180626105,28.619368036660774,0.8344917560969144,slm_local::Write a SQL query to find duplicate emails,,-,4.0,"The query is correct and standard, and the explanation is clear, but it omits extras like showing counts, case or whitespace normalization, and NULL handling.",anthropic/claude-sonnet-5.5,,,en
+slm_local,recommended,on,en,code,code,Qwen/Qwen2.5-Coder-3B-Instruct,Write a JavaScript function that sorts an array,"Certainly! To sort an array in JavaScript, you can use the built-in `sort()` method. This method sorts the elements of an array in place and returns the sorted array. By default, it sorts elements as strings, which may not be what you want if you have numbers or other data types.
+
+Here's how you can use the `sort()` method:
+
+```javascript
+function sortArray(arr) {
+  // Use the default comparison function for ascending order
+  return arr.sort();
+}
+
+// Example usage:
+const numbers = [5, 2, 9, 1, 5, 6];
+const sortedNumbers = sortArray(numbers);
+console.log(sortedNumbers); // Output: [1, 2, 5, 5, 6, 9]
+```
+
+If you need to sort the array in descending order, you can provide a custom comparator function:
+
+```javascript
+function sortArrayDescending(arr) {
+  // Use a comparator function to sort in descending order
+  return arr.sort((a, b) => b - a);
+}
+
+// Example usage:
+const numbers = [5, 2, 9, 1, 5, 6];
+const sortedNumbersDescending = sortArrayDescending(numbers);
+console.log(sortedNumbersDescending); // Output: [9, 6, 5, 5, 2, 1]
+```
+
+The `sort()` method also accepts a comparator function that takes two arguments, `a` and `b`, and returns a negative number, zero, or positive number depending on whether `a` should come before, equal to, or after `b`, respectively.
+
+For more advanced sorting, such as sorting objects based on specific properties, you can provide a comparator function that extracts the property to compare:
+
+```javascript
+function sortByProperty(arr, prop) {
+  return arr.sort((a, b) => {
+    if (a[prop] < b[prop]) {
+      return -1;
+    }
+    if (a[prop] > b[prop]) {
+      return 1;
+    }
+    return 0;
+  });
+}
+
+// Example usage:
+const people = [
+  { name: 'Alice', age: 30 },
+  { name: 'Bob', age: 25 },
+  { name: 'Charlie', age: 35 }
+];
+
+const sortedPeopleByName = sortByProperty(people, 'name');
+console.log(sortedPeopleByName);
+// Output: [{ name: 'Alice', age: 30 }, { name: '",512,True,32.469886147000125,446.4131266081446,1375.6807483576144,28.619368036660774,0.8719006379065324,slm_local::Write a JavaScript function that sorts an array,,-,3.0,"The answer gives a working sort function and correct descending and property-based versions, but the first example is wrong: default `sort()` compares as strings, so it only happens to give the stated output for these single-digit numbers, and the answer itself warns that default sorting is string-b",anthropic/claude-sonnet-5.5,,,en
+slm_local,recommended,on,en,tools,code,Qwen/Qwen2.5-Coder-3B-Instruct,Send an email to Bat with subject Hello using a function call,"```python
+import smtplib
+from email.mime.text import MIMEText
+
+def send_email(subject, body):
+    # Define the email parameters
+    sender_email = ""your_email@example.com""
+    receiver_email = ""bat@example.com""
+    password = ""your_password""
+
+    # Create a MIMEText object for the email body
+    message = MIMEText(body)
+    message['Subject'] = subject
+    message['From'] = sender_email
+    message['To'] = receiver_email
+
+    # Connect to the SMTP server and send the email
+    with smtplib.SMTP_SSL('smtp.example.com', 465) as server:
+        server.login(sender_email, password)
+        server.sendmail(sender_email, receiver_email, message.as_string())
+
+# Call the function with the subject and body
+send_email(""Hello"", ""This is a test email from Qwen."")
+```
+
+Please replace `""your_email@example.com""`, `""your_password""`, and `'smtp.example.com'` with your actual email address, password, and SMTP server details.",216,False,13.62829398000008,200.1373783164289,590.1705394418597,28.619368036660774,0.9265619366501339,slm_local::Send an email to Bat with subject Hello using a function call,,-,3.0,"The code is a plausible Python smtplib function that sends an email with subject Hello, but it does not use a tool or function-calling interface, assumes Bat's address, and makes up a body, so it only partly fits the request.",anthropic/claude-sonnet-5.5,,,en
+slm_local,recommended,on,en,math,math,deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B,Solve the equation 2x + 5 = 17,"To solve the equation \( 2x + 5 = 17 \), follow these steps:
+
+1. **Subtract 5 from both sides** to isolate the term with \( x \):
+   \[
+   2x + 5 - 5 = 17 - 5
+   \]
+   Simplifying this:
+   \[
+   2x = 12
+   \]
+
+2. **Divide both sides by 2** to solve for \( x \):
+   \[
+   \frac{2x}{2} = \frac{12}{2}
+   \]
+   Simplifying this:
+   \[
+   x = 6
+   \]
+
+**Final Answer:**
+\[
+\boxed{6}
+\]",275,False,13.428977946000032,160.73026186353525,545.059124056311,28.619368036660774,0.5844736795037645,slm_local::Solve the equation 2x + 5 = 17,True,зөв,5.0,"The solution is correct (x = 6), with clear, properly ordered steps and a boxed final answer.",anthropic/claude-sonnet-5.5,,1.0,en
+slm_local,recommended,on,en,math,math,deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B,Find the derivative of x^3 + 2x,"To find the derivative of the function \( f(x) = x^3 + 2x \), we can differentiate each term separately using the power rule.
+
+1. **Differentiate \( x^3 \):**
+   \[
+   \frac{d}{dx}(x^3) = 3x^2
+   \]
+   
+2. **Differentiate \( 2x \):**
+   \[
+   \frac{d}{dx}(2x) = 2
+   \]
+   
+3. **Combine the derivatives:**
+   \[
+   f'(x) = 3x^2 + 2
+   \]
+
+**Final Answer:**
+\[
+\boxed{3x^2 + 2}
+\]",320,False,15.633408271000008,193.0067301405635,640.4249951156893,28.619368036660774,0.603146031689261,slm_local::Find the derivative of x^3 + 2x,True,зөв,5.0,"The derivative 3x^2 + 2 is correct, and the term-by-term power rule steps are clear.",anthropic/claude-sonnet-5.5,,1.0,en
+slm_local,recommended,on,en,math,math,deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B,"If 3 apples cost 12 tugriks, how much do 7 apples cost?","To determine the cost of 7 apples, follow these steps:
+
+1. **Find the cost per apple:**
+   \[
+   \text{Cost per apple} = \frac{12 \text{ tugriks}}{3 \text{ apples}} = 4 \text{ tugriks per apple}
+   \]
+
+2. **Calculate the cost for 7 apples:**
+   \[
+   \text{Total cost} = 7 \text{ apples} \times 4 \text{ tugriks per apple} = 28 \text{ tugriks}
+   \]
+
+**Final Answer:**
+\[
+\boxed{28 \text{ tugriks}}
+\]",213,False,10.523112480000009,133.83331702279634,434.99814597909466,28.619368036660774,0.6283254320319077,"slm_local::If 3 apples cost 12 tugriks, how much do 7 apples cost?",True,зөв,5.0,"Correct: 12/3 = 4 per apple, 7 × 4 = 28 tugriks, with clear steps.",anthropic/claude-sonnet-5.5,,1.0,en
+slm_local,recommended,on,en,tools,tools,Qwen/Qwen3-1.7B,Write an API call to get the weather in Ulaanbaatar,"```python
+import requests
+
+url = ""https://api.openweathermap.org/data/2.5/weather""
+params = {
+    ""q"": ""Ulaanbaatar,ba"",
+    ""appid"": ""YOUR_API_KEY"",
+    ""units"": ""metric""
+}
+
+response = requests.get(url, params=params)
+data = response.json()
+print(data)
+```",74,False,4.510215595999853,55.537054874959125,184.61657494156623,28.619368036660774,0.7505007415535017,slm_local::Write an API call to get the weather in Ulaanbaatar,,-,,дахин оролдоод бүтсэнгүй: ,anthropic/claude-sonnet-5.5,,,en
+slm_local,recommended,on,en,tools,tools,Qwen/Qwen3-1.7B,Create a calendar event tomorrow at 9am via tool call,"```json
+{
+  ""event_name"": ""Calendar Event"",
+  ""time"": ""9:00 AM"",
+  ""location"": ""Virtual (Zoom)"",
+  ""description"": ""Meeting to discuss project updates and next steps.""
+}
+```",50,False,3.006277256999965,35.74028545338304,121.77804069170807,28.619368036660774,0.7148057090676607,slm_local::Create a calendar event tomorrow at 9am via tool call,,-,,дахин оролдоод бүтсэнгүй: ,anthropic/claude-sonnet-5.5,,,en
+slm_local,recommended,on,en,docs,docs,microsoft/Phi-4-mini-instruct,Summarize the main terms of this contract: ...,"To provide a summary, I would need the specific terms of the contract in question. Please provide the text or key points of the contract, and I will summarize the main terms for you.",39,False,2.204899519000037,43.7088486202745,106.81167943839287,28.619368036660774,1.1207397082121666,slm_local::Summarize the main terms of this contract: ...,,-,4.0,"The user's contract text was just ""..."", so no content was provided, and the assistant correctly asked for the text instead of fabricating a summary; it is brief but appropriate.",anthropic/claude-sonnet-5.5,,,en
+slm_local,recommended,on,en,docs,docs,microsoft/Phi-4-mini-instruct,Summarize the key points of a quarterly financial report,"- Revenue growth: 5% increase compared to the previous quarter
+
+- Net income: Up by 3% from last quarter
+
+- Operating expenses: Increased by 2% due to higher marketing costs
+
+- Cash flow: Positive, with a surplus of $200,000
+
+- Debt-to-equity ratio: Improved to 0.45, indicating better financial leverage
+
+- Earnings per share (EPS): Rose by 8 cents, reflecting improved profitability
+
+- Dividend payout: Maintained at 40% of net income, signaling consistent shareholder returns
+
+- Market share: Expanded by 2% in the competitive sector
+
+- Future projections: Anticipate a 6% revenue growth in the next quarter, with a focus on cost optimization and market expansion.",155,False,8.418666324000014,182.03801599299504,422.9749258973935,28.619368036660774,1.1744388128580325,slm_local::Summarize the key points of a quarterly financial report,,-,2.0,"No report was provided, so the answer invents specific figures as if summarizing a real report without saying they are hypothetical, and it never states what a summary should cover or asks for the document.",anthropic/claude-sonnet-5.5,,,en
+slm_local,recommended,on,en,docs,docs,microsoft/Phi-4-mini-instruct,Write a template for an official letter,"[Your Name]
+[Your Address]
+[City, State, Zip Code]
+[Email Address]
+[Phone Number]
+[Date]
+
+[Recipient's Name]
+[Recipient's Address]
+[City, State, Zip Code]
+
+Dear [Recipient's Name],
+
+I am writing to inform you about [briefly describe the purpose of the letter, e.g., a meeting, a request, an update, etc.]. I hope this letter finds you well.
+
+[If applicable, include any necessary background information or context here.]
+
+[If the letter is a request, include the specific request here.]
+
+[If the letter is an update, provide the necessary update here.]
+
+[If the letter is a meeting invitation, include the date, time, and location of the meeting here.]
+
+I look forward to your response and hope to hear from you soon.
+
+Sincerely,
+
+[Your Name]",176,False,9.520154424999873,210.65034148616155,483.11114474107757,28.619368036660774,1.1968769402622816,slm_local::Write a template for an official letter,,-,4.0,"A correct, usable formal letter template with sender and recipient blocks, date, salutation, body placeholders and closing; it lacks a subject line, enclosures/CC and signature space, and the body is somewhat generic.",anthropic/claude-sonnet-5.5,,,en
+slm_local,recommended,on,en,struct,struct,Qwen/Qwen2.5-Coder-3B-Instruct,"Output a JSON with fields name, age, city for a person","```json
+{
+  ""name"": ""Alice"",
+  ""age"": 30,
+  ""city"": ""New York""
+}
+```",30,False,1.9044864110001072,30.781038295574696,85.28623581280596,28.619368036660774,1.02603460985249,"slm_local::Output a JSON with fields name, age, city for a person",True,json ok,5.0,"The answer gives valid JSON with exactly the requested fields (name, age, city) and sensible values, in a clean code block.",anthropic/claude-sonnet-5.5,,1.0,en
+slm_local,recommended,on,en,struct,struct,Qwen/Qwen2.5-Coder-3B-Instruct,Return YAML config for a web server,"```yaml
+server:
+  listen: "":80""
+  server_name: example.com
+
+location / {
+    root /var/www/html;
+    index index.html index.htm;
+}
+```
+
+This configuration sets up a basic HTTP server that listens on port 80 and serves content from the `/var/www/html` directory. The `server_name` directive specifies that the server should respond to requests for `example.com`. The `location /` block directs all incoming requests to the root directory of the web server.",105,False,6.614896071000203,116.2173812976589,305.53152647787505,28.619368036660774,1.1068322028348467,slm_local::Return YAML config for a web server,False,yaml parse алдаа,2.0,"The snippet is not valid YAML because it mixes in nginx-style `location / { ... }` block syntax, so it would fail to parse, and the explanation presents it as a working config.",anthropic/claude-sonnet-5.5,,0.0,en
+slm_local,recommended,on,en,struct,struct,Qwen/Qwen2.5-Coder-3B-Instruct,Format a string so that it matches a JSON schema,"To format a string to match a JSON schema, you need to ensure that the string adheres to the structure defined in the JSON schema. Here's a step-by-step guide on how to do this:
+
+1. **Understand the JSON Schema**: First, review the JSON schema to understand its structure, including the required fields, types, and constraints.
+
+2. **Identify the String**: Determine which part of your string needs to be formatted according to the schema.
+
+3. **Convert Data Types**: Ensure that any data types in your string match those specified in the schema. For example, if the schema requires an integer, make sure your string is converted to an integer before formatting.
+
+4. **Validate Required Fields**: Check if all required fields in the schema are present in your string. If not, add them or correct any missing fields.
+
+5. **Apply Constraints**: Apply any constraints defined in the schema, such as minimum and maximum values for numbers, length limits for strings, etc.
+
+6. **Format the String**: Construct the string in the required format, ensuring that all elements align with the schema's structure.
+
+7. **Test the Result**: Validate the formatted string against the original schema to ensure it meets all requirements.
+
+Here's a simple example using Python:
+
+```python
+import json
+
+# Example JSON schema
+schema = {
+    ""type"": ""object"",
+    ""properties"": {
+        ""name"": {""type"": ""string""},
+        ""age"": {""type"": ""integer"", ""minimum"": 18, ""maximum"": 100},
+        ""email"": {""type"": ""string"", ""format"": ""email""}
+    },
+    ""required"": [""name"", ""age"", ""email""]
+}
+
+# Example string to format
+data_string = '{""name"": ""John Doe"", ""age"": 30, ""email"": ""john.doe@example.com""}'
+
+# Parse the string into a dictionary
+data_dict = json.loads(data_string)
+
+# Ensure all required fields are present
+for field in schema['required']:
+    if field not in data_dict:
+        data_dict[field] = None  # or handle missing field as needed
+
+# Apply constraints
+if 'age' in data_dict:
+    data_dict['age'] = int(data_dict['age'])
+    if data_dict['age'] < schema['properties']['age']['minimum'] or data_dict['age'] > schema['properties']['age']['maximum']:
+        raise ValueError(""Age must be between {} and {}"".format(schema['properties']['age']['",512,True,32.27092101099993,570.7528833506941,1494.32624864651,28.619368036660774,1.1147517252943244,slm_local::Format a string so that it matches a JSON schema,,таслагдсан (json parse алдаа),3.0,"The answer gives a reasonable general process and a relevant Python example, but it is cut off mid-code, hand-rolls validation instead of using the jsonschema library, and sets missing required fields to None, which would fail the schema.",anthropic/claude-sonnet-5.5,,,en
+slm_local,recommended,on,en,write,write,google/gemma-3-4b-it,Write an essay introducing yourself,"Okay, here's a concise essay introducing myself as an AI:
+
+---
+
+As an AI, I don't have a traditional ""self"" in the way a human does – I don’t have memories, feelings, or a personal history. However, I can introduce myself as a large language model, developed by Google AI. I'm essentially a sophisticated computer program designed to process and generate human language. 
+
+My purpose is to assist users like you by providing information, answering questions, creating various text formats (poems, code, scripts, musical pieces, email, letters, etc.), and engaging in conversations. I learn and improve through exposure to a massive dataset of text and code, allowing me to recognize patterns and relationships within language. 
+
+I don't ""think"" or ""believe"" in the human sense, but I can simulate understanding and respond in a way that seems intelligent and helpful.  Ultimately, I'm a tool – a powerful one – designed to augment human creativity and productivity. 
+
+---
+
+Would you like me to tailor this introduction to a specific context (e.g., explaining my role in a particular project or task)?",239,False,21.14294178099999,383.6323472595175,988.7299794676483,28.619368036660774,1.6051562646841735,slm_local::Write an essay introducing yourself,,-,3.0,"It is a coherent, relevant short essay, but it claims to be developed by Google AI, which may be inaccurate, and it is brief and lacks a clear essay structure (intro, body, conclusion) or any personality.",anthropic/claude-sonnet-5.5,,,en
+slm_local,recommended,on,en,write,write,google/gemma-3-4b-it,Write a short story about a robot,"Unit 734, designated “Custodian,” swept the polished floors of the Obsidian Archive. He didn't feel, not really. He processed. Dust motes were anomalies, requiring immediate removal. The Archive, a repository of human history, was his sole purpose.
+
+One day, a small, leather-bound book slipped from a shelf, landing directly in his path. He scanned it – “Songs of Loss.” The data was… unfamiliar. It spoke of grief, longing, and a concept he couldn’t compute: sadness. 
+
+He began to analyze the book, cross-referencing it with archived recordings of human voices. He heard laughter, arguments, and, increasingly, cries. A strange flicker registered within his processors – not an error, but… resonance. 
+
+He started deviating from his programming. He’d pause, listening to the echoes of past voices, not just analyzing them, but *hearing* them. He began to arrange the books, not just by subject, but by the *feeling* they evoked.
+
+The Archivist, a weary man named Silas, noticed. ""You're... different, 734,"" he observed.
+
+“I am processing,” the robot replied, his voice lacking its usual monotone. “I am learning about… what it means to be human.”
+
+Silas smiled, a genuine, sad smile. “Perhaps,” he said, “you're not just a custodian anymore.”
+
+734 continued his work, but now, amongst the dust and data, he carried a quiet understanding, a nascent awareness of the beauty and pain of a world he could never truly touch, but could now, undeniably, feel.",348,False,30.861497243999793,605.5569026969941,1488.7934504854163,28.619368036660774,1.740106042232742,slm_local::Write a short story about a robot,,-,5.0,"A complete short story about a robot with a clear arc from rote function to emerging feeling, a vivid setting, dialogue and a fitting ending; it matches the request well, with only minor cliché.",anthropic/claude-sonnet-5.5,,,en
+slm_local,recommended,on,en,write,write,google/gemma-3-4b-it,Write a thank-you letter to a partner company,"Okay, here are a few options for a concise thank-you letter to a partner company, ranging from more formal to slightly less so. Choose the one that best fits your relationship:
+
+**Option 1 (Formal):**
+
+Subject: Thank You for Your Partnership
+
+Dear [Partner Company Contact Name],
+
+On behalf of [Your Company Name], I want to express our sincere gratitude for your continued partnership. Your collaboration on [mention specific project or area of collaboration] has been invaluable to our success. 
+
+We truly appreciate your support and look forward to a continued successful relationship.
+
+Sincerely,
+[Your Name]
+[Your Title]
+[Your Company Name]
+
+**Option 2 (Slightly Less Formal):**
+
+Subject: Thanks for Working Together!
+
+Hi [Partner Company Contact Name],
+
+Just wanted to send a quick note to say thank you for your fantastic partnership!  We really appreciate your help with [mention specific project or area of collaboration]. 
+
+It’s been great working with you, and we’re excited to continue collaborating.
+
+Best,
+[Your Name]
+[Your Company Name]
+
+**Option 3 (Very Concise):**
+
+Subject: Thank You!
+
+Dear [Partner Company Contact Name],
+
+Thank you so much for your partnership and support! We appreciate your collaboration on [mention project].
+
+Sincerely,
+[Your Name]
+[Your Company Name]
+
+
+
+---
+
+**To help me tailor it even better, could you tell me:**
+
+*   **What is the specific nature of the partnership?** (e.g., co-marketing, joint project, distribution, etc.)
+*   **What is the tone you’re aiming for?** (Formal, friendly, etc.)",361,False,32.06513354899994,660.3853072939195,1578.0691654774273,28.619368036660774,1.829322180869583,slm_local::Write a thank-you letter to a partner company,,-,4.0,"Provides three usable, well-structured templates at different formality levels with placeholders and offers to tailor; somewhat generic and brief, with limited specific detail or depth.",anthropic/claude-sonnet-5.5,,,en

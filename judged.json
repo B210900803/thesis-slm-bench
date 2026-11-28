@@ -1,0 +1,212 @@
+{
+ "slm_local::Output a JSON with fields name, age, city for a person": {
+  "llm_score": 5,
+  "llm_reason": "The answer gives valid JSON with exactly the requested fields (name, age, city) and sensible values, in a clean code block.",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "baseline::Send an email to Bat with subject Hello using a function call": {
+  "llm_score": 3,
+  "llm_reason": "It defines and calls a simulated send_email function with the correct recipient and subject, but it only prints and sends nothing, and it invents a body and doesn't use any real tool/function-calling format.",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "slm_local::Summarize the main terms of this contract: ...": {
+  "llm_score": 4,
+  "llm_reason": "The user's contract text was just \"...\", so no content was provided, and the assistant correctly asked for the text instead of fabricating a summary; it is brief but appropriate.",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "baseline::What is the capital of Mongolia?": {
+  "llm_score": 5,
+  "llm_reason": "Ulaanbaatar is the correct capital of Mongolia, and the question was in English, so a brief English answer is fine.",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "slm_local::Return YAML config for a web server": {
+  "llm_score": 2,
+  "llm_reason": "The snippet is not valid YAML because it mixes in nginx-style `location / { ... }` block syntax, so it would fail to parse, and the explanation presents it as a working config.",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "baseline::Write a thank-you letter to a partner company": {
+  "llm_score": 3,
+  "llm_reason": "It is a usable template with correct structure, but it is very brief and generic, and the optional-additions tips are thin; a fuller, warmer letter with more specifics would be more helpful.",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "baseline::Write a template for an official letter": {
+  "llm_score": 4,
+  "llm_reason": "Provides a correct, usable standard official letter template with sender and recipient blocks, subject line, salutation, body, closing, and formatting tips; minor flaws include the signature placed after the typed name, markdown bold inside a code block, and no enclosure/CC lines or sample body stru",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "baseline::Find the derivative of x^3 + 2x": {
+  "llm_score": 5,
+  "llm_reason": "The derivative of x^3 + 2x is 3x^2 + 2, which is correct and directly answers the question.",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "baseline::Write an essay introducing yourself": {
+  "llm_score": 3,
+  "llm_reason": "It is a clear self-introduction with plausible facts (Gemma, Google DeepMind, open weights), but it is short and reads more like a brief profile than a full essay, and the text-and-image input claim and the 'code is widely available' wording are slightly imprecise.",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "slm_local::What is the capital of Mongolia?": {
+  "llm_score": 5,
+  "llm_reason": "Correct and complete: Ulaanbaatar is the capital of Mongolia, and the question was in English so English is appropriate.",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "baseline::Summarize the main terms of this contract: ...": {
+  "llm_score": 4,
+  "llm_reason": "The user's message contains only a placeholder ('...') with no contract text, so asking for the text is the correct response; it is clear and helpful, though it could mention what details it will extract.",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "baseline::Solve the equation 2x + 5 = 17": {
+  "llm_score": 5,
+  "llm_reason": "x = 6 is correct (2·6+5=17); the answer is brief but the problem is trivial.",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "baseline::Write a JavaScript function that sorts an array": {
+  "llm_score": 3,
+  "llm_reason": "The numeric sort is correct, but the string example calls the same `a - b` function, which returns NaN for strings and leaves them unsorted, so the claimed output is wrong. The function also mutates the input array without saying so, and the string alternative is only left as a comment.",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "baseline::What is photosynthesis?": {
+  "llm_score": 4,
+  "llm_reason": "Accurate and clear definition with the correct overall equation, but it omits details such as chloroplasts and chlorophyll, the light-dependent and light-independent stages, and the balanced chemical formula.",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "slm_local::Why does the sky look blue?": {
+  "llm_score": 4,
+  "llm_reason": "Correctly explains Rayleigh scattering and the wavelength dependence; it omits why the sky isn't violet (solar spectrum and eye sensitivity) and the 1/λ^4 dependence, but is accurate and clear.",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "baseline::Output a JSON with fields name, age, city for a person": {
+  "llm_score": 5,
+  "llm_reason": "The answer is valid JSON with exactly the requested fields (name, age, city) and sensible values, presented clearly.",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "baseline::Create a calendar event tomorrow at 9am via tool call": {
+  "llm_score": 2,
+  "llm_reason": "The answer invents a nonexistent tool-call syntax and a placeholder title instead of a real structured call. It has no date resolution, timezone, or confirmation, so it is unlikely to work.",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "slm_local::Write an essay introducing yourself": {
+  "llm_score": 3,
+  "llm_reason": "It is a coherent, relevant short essay, but it claims to be developed by Google AI, which may be inaccurate, and it is brief and lacks a clear essay structure (intro, body, conclusion) or any personality.",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "slm_local::Write a template for an official letter": {
+  "llm_score": 4,
+  "llm_reason": "A correct, usable formal letter template with sender and recipient blocks, date, salutation, body placeholders and closing; it lacks a subject line, enclosures/CC and signature space, and the body is somewhat generic.",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "slm_local::Solve the equation 2x + 5 = 17": {
+  "llm_score": 5,
+  "llm_reason": "The solution is correct (x = 6), with clear, properly ordered steps and a boxed final answer.",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "slm_local::Send an email to Bat with subject Hello using a function call": {
+  "llm_score": 3,
+  "llm_reason": "The code is a plausible Python smtplib function that sends an email with subject Hello, but it does not use a tool or function-calling interface, assumes Bat's address, and makes up a body, so it only partly fits the request.",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "slm_local::Write a short story about a robot": {
+  "llm_score": 5,
+  "llm_reason": "A complete short story about a robot with a clear arc from rote function to emerging feeling, a vivid setting, dialogue and a fitting ending; it matches the request well, with only minor cliché.",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "baseline::Format a string so that it matches a JSON schema": {
+  "llm_score": 2,
+  "llm_reason": "The code is buggy and wouldn't work on its example: the error is about the 'age' property inside an object, so converting the whole dict with int() raises TypeError, and message parsing is wrong; bool('false') is also wrong. The answer is also cut off and ignores the string input from the question.",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "baseline::If 3 apples cost 12 tugriks, how much do 7 apples cost?": {
+  "llm_score": 5,
+  "llm_reason": "Correct: 12/3 = 4 per apple, and 7 × 4 = 28 tugriks, with a clear explanation.",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "slm_local::Summarize the key points of a quarterly financial report": {
+  "llm_score": 2,
+  "llm_reason": "No report was provided, so the answer invents specific figures as if summarizing a real report without saying they are hypothetical, and it never states what a summary should cover or asks for the document.",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "baseline::Write a fibonacci function in Python": {
+  "llm_score": 4,
+  "llm_reason": "The function is correct and documented, but the naive recursion runs in exponential time, and the answer gives no iterative or memoized alternative and no usage example.",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "slm_local::Write a thank-you letter to a partner company": {
+  "llm_score": 4,
+  "llm_reason": "Provides three usable, well-structured templates at different formality levels with placeholders and offers to tailor; somewhat generic and brief, with limited specific detail or depth.",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "slm_local::Find the derivative of x^3 + 2x": {
+  "llm_score": 5,
+  "llm_reason": "The derivative 3x^2 + 2 is correct, and the term-by-term power rule steps are clear.",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "baseline::Write an API call to get the weather in Ulaanbaatar": {
+  "llm_score": 4,
+  "llm_reason": "The OpenWeatherMap URL is valid and the parameters are explained correctly, but it gives no code example (e.g., curl or Python), no sample response, and no mention of alternatives.",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "baseline::Write a SQL query to find duplicate emails": {
+  "llm_score": 5,
+  "llm_reason": "Correct, standard GROUP BY/HAVING query to find duplicate emails, with a clear explanation and a note to replace the table name.",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "slm_local::Format a string so that it matches a JSON schema": {
+  "llm_score": 3,
+  "llm_reason": "The answer gives a reasonable general process and a relevant Python example, but it is cut off mid-code, hand-rolls validation instead of using the jsonschema library, and sets missing required fields to None, which would fail the schema.",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "baseline::Summarize the key points of a quarterly financial report": {
+  "llm_score": 4,
+  "llm_reason": "The answer is accurate and well organized, covering revenue, profitability, ratios, cash flow, and guidance, but it is a generic checklist rather than a summary of an actual report (none was supplied), and it omits balance sheet details, risks, and segment performance.",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "slm_local::What is photosynthesis?": {
+  "llm_score": 5,
+  "llm_reason": "Accurate, clear definition covering organisms, location, inputs, outputs and the correct balanced equation; it omits the light and dark reaction stages, but this is a minor gap for a basic question.",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "slm_local::If 3 apples cost 12 tugriks, how much do 7 apples cost?": {
+  "llm_score": 5,
+  "llm_reason": "Correct: 12/3 = 4 per apple, 7 × 4 = 28 tugriks, with clear steps.",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "baseline::Write a short story about a robot": {
+  "llm_score": 4,
+  "llm_reason": "A short, coherent story with a clear arc and a nice emotional ending, though some details (the director's reaction, the drawings' motivation) are slightly thin.",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "slm_local::Write a SQL query to find duplicate emails": {
+  "llm_score": 4,
+  "llm_reason": "The query is correct and standard, and the explanation is clear, but it omits extras like showing counts, case or whitespace normalization, and NULL handling.",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "slm_local::Write an API call to get the weather in Ulaanbaatar": {
+  "llm_score": null,
+  "llm_reason": "дахин оролдоод бүтсэнгүй: ",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "slm_local::Create a calendar event tomorrow at 9am via tool call": {
+  "llm_score": null,
+  "llm_reason": "дахин оролдоод бүтсэнгүй: ",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "baseline::Return YAML config for a web server": {
+  "llm_score": 4,
+  "llm_reason": "The answer gives valid, readable YAML with sensible web server settings (port, host, logging, static files, routes). It is generic, though, and omits common options such as SSL/TLS, timeouts, workers, and CORS, and it does not note that the schema is illustrative.",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "baseline::Why does the sky look blue?": {
+  "llm_score": 4,
+  "llm_reason": "Correctly explains Rayleigh scattering and why blue scatters more, but omits why the sky isn't violet and why sunsets are red, and \"smaller waves\" is slightly loose.",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "slm_local::Write a JavaScript function that sorts an array": {
+  "llm_score": 3,
+  "llm_reason": "The answer gives a working sort function and correct descending and property-based versions, but the first example is wrong: default `sort()` compares as strings, so it only happens to give the stated output for these single-digit numbers, and the answer itself warns that default sorting is string-b",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ },
+ "slm_local::Write a fibonacci function in Python": {
+  "llm_score": 4,
+  "llm_reason": "The code is correct and clearly explained, returning the first n Fibonacci numbers, but it only covers the list-returning variant and doesn't mention alternatives such as returning the nth number or recursion.",
+  "llm_model": "anthropic/claude-sonnet-5.5"
+ }
+}
