@@ -1,0 +1,9 @@
+venv/
+.git/
+mac_test/
+old/
+greedy_run/
+*.joblib
+*.json
+*.csv
+k8s/cluster_state.txt
