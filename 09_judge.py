@@ -6,7 +6,8 @@
        struct - JSON / YAML / CSV зөв parse хийгдэх эсэх
        code   - Python код блок синтакс зөв эсэх
   2) LLM-as-judge (OpenRouter, 1-5 оноо, аль системийнх болохыг judge мэдэхгүй):
-       python 09_judge.py llm --judge-model <openrouter-slug>
+       python 09_judge.py models --search "claude"      # загварын нэр, үнэ
+       python 09_judge.py llm --judge-model anthropic/...  # дээрх жагсаалтаас хуулсан нэр
   3) Гараар (blind): системийн нэргүй, холилдсон CSV гаргаж, өөрөө/найзаараа оноо тавиулна:
        python 09_judge.py export          -> manual_scoring.csv (+ manual_key.json)
        python 09_judge.py import manual_scoring.csv
@@ -47,9 +48,13 @@ def _norm_math(s):
     return re.sub(r"\s+", "", s.lower())
 
 
-def _blocks(text, langs):
-    pat = r"```(?:%s)?\s*\n(.*?)```" % "|".join(langs)
-    return re.findall(pat, text, flags=re.S | re.I)
+def _blocks(text, langs, untagged=True):
+    """```lang ... ``` блокууд. untagged=True бол хэлгүй ``` блокийг ч авна.
+    Хариулт таслагдаж сүүлийн блок хаагдаагүй бол түүнийг ч мөн авна."""
+    alt = "|".join(re.escape(l) for l in langs if l)
+    tag = f"(?:{alt})" + ("?" if untagged else "")
+    found = re.findall(r"```%s[ \t]*\n(.*?)(?:```|\Z)" % tag, text, flags=re.S | re.I)
+    return [b for b in found if b.strip()]
 
 
 def check_struct(query, ans):
@@ -83,7 +88,16 @@ def check_struct(query, ans):
 
 
 def objective(r):
-    """(True/False/None, тайлбар). None = энэ асуулгад объектив шалгалт байхгүй."""
+    """(True/False/None, тайлбар). None = шалгах боломжгүй.
+    Хариулт max-tokens-д таслагдсан ба шалгалтад унасан бол алдааг загварт бус хязгаарт тооцож None буцаана
+    (тайлбарт 'таслагдсан' гэж бичнэ, summary тусад нь тоолно)."""
+    ok, why = _objective(r)
+    if ok is False and r.get("truncated"):
+        return None, f"таслагдсан ({why})"
+    return ok, why
+
+
+def _objective(r):
     ans, q, c = r["final"], r["query"], r["true_cat"]
     if c == "math" and q in MATH_REFERENCE:
         a = _norm_math(ans)
@@ -99,7 +113,7 @@ def objective(r):
     if c == "struct":
         return check_struct(q, ans)
     if c == "code":
-        py = _blocks(ans, ["python", "py"])
+        py = _blocks(ans, ["python", "py"], untagged=False) if "python" in q.lower() else []
         if py:
             try:
                 for b in py:
@@ -167,6 +181,32 @@ def cmd_llm(a):
     save_judged(judged)
 
 
+def cmd_models(a):
+    """OpenRouter-ийн загваруудыг үнэтэй нь жагсаана (API key хэрэггүй)."""
+    with urllib.request.urlopen("https://openrouter.ai/api/v1/models", timeout=30) as r:
+        data = json.load(r)["data"]
+    words = [w.lower() for w in a.search.split()] if a.search else []
+    rows = []
+    for m in data:
+        mid, name = m.get("id", ""), m.get("name", "")
+        if words and not all(w in (mid + " " + name).lower() for w in words):
+            continue
+        p = m.get("pricing", {})
+        try:
+            pin, pout = float(p.get("prompt", 0)) * 1e6, float(p.get("completion", 0)) * 1e6
+        except (TypeError, ValueError):
+            continue
+        if "text" not in str(m.get("architecture", {}).get("output_modalities", ["text"])):
+            continue
+        rows.append((pin, pout, mid, m.get("context_length")))
+    rows.sort()
+    # 42 хариулт x ~1500 оролт + 100 гаралт токен
+    print(f"{'загвар (--judge-model)':<55} {'$/1M оролт':>11} {'$/1M гаралт':>12} {'~42 үнэлгээ':>12}")
+    for pin, pout, mid, ctx in rows[: a.limit]:
+        print(f"{mid:<55} {pin:>11.3f} {pout:>12.3f} {'$%.3f' % (42 * (1500 * pin + 100 * pout) / 1e6):>12}")
+    print(f"\n{len(rows)} загвар олдсон. Gemma/Qwen-ээс өөр, хүчтэй загвар сонго.")
+
+
 # ================================================================ 3) гараар (blind)
 def cmd_export(a):
     rows = load_answers()
@@ -203,6 +243,8 @@ def cmd_summary(a):
         ok, why = objective(r)
         r.update(obj_pass=ok, obj_note=why, **{k: v for k, v in judged.get(r["id"], {}).items()})
     df = pd.DataFrame(rows)
+    if "joules_gross" not in df:
+        df["joules_gross"] = df.joules + (df.idle_w * df.sec if "idle_w" in df else 0)
     for col in ("llm_score", "manual_score"):
         if col not in df:
             df[col] = None
@@ -215,23 +257,34 @@ def cmd_summary(a):
         objective_pass=("obj_pass_num", "mean"),
         objective_n=("obj_pass_num", "count"),
         joules=("joules", "mean"),
+        joules_gross=("joules_gross", "mean"),
         tokens=("new_tokens", "mean"),
         sec=("sec", "mean"),
         truncated=("truncated", "mean"),
     )
-    agg["mWh_per_query"] = agg.joules / 3.6
+    agg["truncated_fail"] = df.groupby("system").obj_note.apply(lambda s: s.str.startswith("таслагдсан").sum())
+    agg["mWh_gross"] = agg.joules_gross / 3.6
+    agg["mWh_net"] = agg.joules / 3.6
+    agg["J_per_token_gross"] = df.groupby("system").apply(lambda d: d.joules_gross.sum() / d.new_tokens.sum())
     base = "baseline" if "baseline" in agg.index else None
     if base:
         for col in ("llm_score", "manual_score"):
             agg[f"{col}_vs_baseline_%"] = 100 * agg[col] / agg.loc[base, col]
-        agg["energy_vs_baseline_%"] = 100 * agg.joules / agg.loc[base, "joules"]
-    print("\n=== Систем тус бүр ===")
-    print(agg.round(3).to_string())
+        agg["energy_gross_vs_baseline_%"] = 100 * agg.joules_gross / agg.loc[base, "joules_gross"]
+        agg["energy_net_vs_baseline_%"] = 100 * agg.joules / agg.loc[base, "joules"]
+        agg["J_per_token_vs_baseline_%"] = 100 * agg.J_per_token_gross / agg.loc[base, "J_per_token_gross"]
+    print("\n=== Систем тус бүр (эрчим хүчний үндсэн үзүүлэлт: gross) ===")
+    print(agg.round(3).T.to_string())
 
     by_cat = df.pivot_table(index="true_cat", columns="system", values="llm_score", aggfunc="mean")
     if not by_cat.empty:
         print("\n=== LLM оноо ангиллаар ===")
         print(by_cat.round(2).to_string())
+    trunc = df[df.obj_note.str.startswith("таслагдсан")]
+    if len(trunc):
+        print("\n=== Таслагдсанаас шалгах боломжгүй болсон (max-tokens хязгаар) ===")
+        for _, r in trunc.iterrows():
+            print(f"  [{r.system}] {r.true_cat}: {r.obj_note}  | {r.query[:60]}")
     fails = df[df.obj_pass == False]  # noqa: E712
     if len(fails):
         print("\n=== Объектив шалгалтад унасан ===")
@@ -246,11 +299,12 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("llm"); p.add_argument("--judge-model", required=True); p.add_argument("--redo", action="store_true")
+    p = sub.add_parser("models"); p.add_argument("--search", default=""); p.add_argument("--limit", type=int, default=40)
     sub.add_parser("export")
     p = sub.add_parser("import"); p.add_argument("csv")
     sub.add_parser("summary")
     a = ap.parse_args()
-    {"llm": cmd_llm, "export": cmd_export, "import": cmd_import, "summary": cmd_summary}[a.cmd](a)
+    {"llm": cmd_llm, "models": cmd_models, "export": cmd_export, "import": cmd_import, "summary": cmd_summary}[a.cmd](a)
 
 
 if __name__ == "__main__":
