@@ -1,0 +1,277 @@
+# 7 ангилал -> 4 SLM үйлчилгээ (Mac/CPU демо). Хэрэглээ:
+#   kubectl apply -f k8s/slm-k8s.yaml
+#   kubectl -n slm get pods -w
+#   kubectl -n slm port-forward svc/router 8080:80
+# Туршилтын (Colab L4) загварууд том тул энд CPU-д тохирох жижиг Ollama хувилбаруудыг ашиглана.
+# Ангилал -> үйлчилгээний холбоог router-config ConfigMap-аас өөрчилнө.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: slm
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: router-config
+  namespace: slm
+data:
+  MAX_TOKENS: "256"
+  ROUTES_JSON: |
+    {
+      "general": {"url": "http://slm-qwen3:11434", "model": "qwen3:1.7b"},
+      "tools":   {"url": "http://slm-qwen3:11434", "model": "qwen3:1.7b"},
+      "code":    {"url": "http://slm-coder:11434", "model": "qwen2.5-coder:1.5b"},
+      "struct":  {"url": "http://slm-coder:11434", "model": "qwen2.5-coder:1.5b"},
+      "math":    {"url": "http://slm-math:11434",  "model": "deepseek-r1:1.5b"},
+      "docs":    {"url": "http://slm-gemma:11434", "model": "gemma3:1b"},
+      "write":   {"url": "http://slm-gemma:11434", "model": "gemma3:1b"}
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: router
+  namespace: slm
+  labels: {app: router, tier: router}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: router}
+  template:
+    metadata:
+      labels: {app: router, tier: router}
+    spec:
+      containers:
+        - name: router
+          image: slm-router:1.0
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef: {name: router-config}
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet: {path: /healthz, port: 8080}
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /healthz, port: 8080}
+            initialDelaySeconds: 60
+            periodSeconds: 20
+          resources:
+            requests: {cpu: 250m, memory: 768Mi}
+            limits: {cpu: "2", memory: 2Gi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: router
+  namespace: slm
+spec:
+  selector: {app: router}
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+# ---------------------------------------------------------------- SLM: qwen3 (general, tools)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: slm-qwen3
+  namespace: slm
+  labels: {app: slm-qwen3, tier: slm}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: slm-qwen3}
+  template:
+    metadata:
+      labels: {app: slm-qwen3, tier: slm}
+    spec:
+      containers:
+        - name: ollama
+          image: ollama/ollama:latest
+          env:
+            - {name: MODEL, value: "qwen3:1.7b"}
+            - {name: OLLAMA_HOST, value: "0.0.0.0:11434"}
+            - {name: OLLAMA_KEEP_ALIVE, value: "5m"}
+          command: ["/bin/sh", "-c"]
+          args:
+            - ollama serve & until ollama list >/dev/null 2>&1; do sleep 1; done; ollama pull "$MODEL" && wait
+          ports:
+            - containerPort: 11434
+          readinessProbe:
+            exec:
+              command: ["/bin/sh", "-c", "ollama list | grep -q \"$MODEL\""]
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 500m, memory: 1536Mi}
+            limits: {cpu: "4", memory: 3Gi}
+          volumeMounts:
+            - {name: models, mountPath: /root/.ollama}
+      volumes:
+        - name: models
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: slm-qwen3
+  namespace: slm
+spec:
+  selector: {app: slm-qwen3}
+  ports:
+    - port: 11434
+---
+# ---------------------------------------------------------------- SLM: coder (code, struct)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: slm-coder
+  namespace: slm
+  labels: {app: slm-coder, tier: slm}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: slm-coder}
+  template:
+    metadata:
+      labels: {app: slm-coder, tier: slm}
+    spec:
+      containers:
+        - name: ollama
+          image: ollama/ollama:latest
+          env:
+            - {name: MODEL, value: "qwen2.5-coder:1.5b"}
+            - {name: OLLAMA_HOST, value: "0.0.0.0:11434"}
+            - {name: OLLAMA_KEEP_ALIVE, value: "5m"}
+          command: ["/bin/sh", "-c"]
+          args:
+            - ollama serve & until ollama list >/dev/null 2>&1; do sleep 1; done; ollama pull "$MODEL" && wait
+          ports:
+            - containerPort: 11434
+          readinessProbe:
+            exec:
+              command: ["/bin/sh", "-c", "ollama list | grep -q \"$MODEL\""]
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 500m, memory: 1536Mi}
+            limits: {cpu: "4", memory: 3Gi}
+          volumeMounts:
+            - {name: models, mountPath: /root/.ollama}
+      volumes:
+        - name: models
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: slm-coder
+  namespace: slm
+spec:
+  selector: {app: slm-coder}
+  ports:
+    - port: 11434
+---
+# ---------------------------------------------------------------- SLM: math
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: slm-math
+  namespace: slm
+  labels: {app: slm-math, tier: slm}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: slm-math}
+  template:
+    metadata:
+      labels: {app: slm-math, tier: slm}
+    spec:
+      containers:
+        - name: ollama
+          image: ollama/ollama:latest
+          env:
+            - {name: MODEL, value: "deepseek-r1:1.5b"}
+            - {name: OLLAMA_HOST, value: "0.0.0.0:11434"}
+            - {name: OLLAMA_KEEP_ALIVE, value: "5m"}
+          command: ["/bin/sh", "-c"]
+          args:
+            - ollama serve & until ollama list >/dev/null 2>&1; do sleep 1; done; ollama pull "$MODEL" && wait
+          ports:
+            - containerPort: 11434
+          readinessProbe:
+            exec:
+              command: ["/bin/sh", "-c", "ollama list | grep -q \"$MODEL\""]
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 500m, memory: 1536Mi}
+            limits: {cpu: "4", memory: 3Gi}
+          volumeMounts:
+            - {name: models, mountPath: /root/.ollama}
+      volumes:
+        - name: models
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: slm-math
+  namespace: slm
+spec:
+  selector: {app: slm-math}
+  ports:
+    - port: 11434
+---
+# ---------------------------------------------------------------- SLM: gemma (docs, write)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: slm-gemma
+  namespace: slm
+  labels: {app: slm-gemma, tier: slm}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: slm-gemma}
+  template:
+    metadata:
+      labels: {app: slm-gemma, tier: slm}
+    spec:
+      containers:
+        - name: ollama
+          image: ollama/ollama:latest
+          env:
+            - {name: MODEL, value: "gemma3:1b"}
+            - {name: OLLAMA_HOST, value: "0.0.0.0:11434"}
+            - {name: OLLAMA_KEEP_ALIVE, value: "5m"}
+          command: ["/bin/sh", "-c"]
+          args:
+            - ollama serve & until ollama list >/dev/null 2>&1; do sleep 1; done; ollama pull "$MODEL" && wait
+          ports:
+            - containerPort: 11434
+          readinessProbe:
+            exec:
+              command: ["/bin/sh", "-c", "ollama list | grep -q \"$MODEL\""]
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 500m, memory: 1536Mi}
+            limits: {cpu: "4", memory: 3Gi}
+          volumeMounts:
+            - {name: models, mountPath: /root/.ollama}
+      volumes:
+        - name: models
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: slm-gemma
+  namespace: slm
+spec:
+  selector: {app: slm-gemma}
+  ports:
+    - port: 11434
