@@ -119,7 +119,7 @@ spec:
           env:
             - {name: MODEL, value: "qwen3:1.7b"}
             - {name: OLLAMA_HOST, value: "0.0.0.0:11434"}
-            - {name: OLLAMA_KEEP_ALIVE, value: "2m"}
+            - {name: OLLAMA_KEEP_ALIVE, value: "0"}
             - {name: OLLAMA_NUM_PARALLEL, value: "1"}
           command: ["/bin/sh", "-c"]
           args:
@@ -177,7 +177,7 @@ spec:
           env:
             - {name: MODEL, value: "qwen2.5-coder:1.5b"}
             - {name: OLLAMA_HOST, value: "0.0.0.0:11434"}
-            - {name: OLLAMA_KEEP_ALIVE, value: "2m"}
+            - {name: OLLAMA_KEEP_ALIVE, value: "0"}
             - {name: OLLAMA_NUM_PARALLEL, value: "1"}
           command: ["/bin/sh", "-c"]
           args:
@@ -235,7 +235,7 @@ spec:
           env:
             - {name: MODEL, value: "deepseek-r1:1.5b"}
             - {name: OLLAMA_HOST, value: "0.0.0.0:11434"}
-            - {name: OLLAMA_KEEP_ALIVE, value: "2m"}
+            - {name: OLLAMA_KEEP_ALIVE, value: "0"}
             - {name: OLLAMA_NUM_PARALLEL, value: "1"}
           command: ["/bin/sh", "-c"]
           args:
@@ -293,7 +293,7 @@ spec:
           env:
             - {name: MODEL, value: "gemma3:1b"}
             - {name: OLLAMA_HOST, value: "0.0.0.0:11434"}
-            - {name: OLLAMA_KEEP_ALIVE, value: "2m"}
+            - {name: OLLAMA_KEEP_ALIVE, value: "0"}
             - {name: OLLAMA_NUM_PARALLEL, value: "1"}
           command: ["/bin/sh", "-c"]
           args:
@@ -351,7 +351,7 @@ spec:
           env:
             - {name: MODEL, value: "llama3.2:1b"}
             - {name: OLLAMA_HOST, value: "0.0.0.0:11434"}
-            - {name: OLLAMA_KEEP_ALIVE, value: "2m"}
+            - {name: OLLAMA_KEEP_ALIVE, value: "0"}
             - {name: OLLAMA_NUM_PARALLEL, value: "1"}
           command: ["/bin/sh", "-c"]
           args:
@@ -409,7 +409,7 @@ spec:
           env:
             - {name: MODEL, value: "qwen2.5:1.5b"}
             - {name: OLLAMA_HOST, value: "0.0.0.0:11434"}
-            - {name: OLLAMA_KEEP_ALIVE, value: "2m"}
+            - {name: OLLAMA_KEEP_ALIVE, value: "0"}
             - {name: OLLAMA_NUM_PARALLEL, value: "1"}
           command: ["/bin/sh", "-c"]
           args:
@@ -467,7 +467,7 @@ spec:
           env:
             - {name: MODEL, value: "smollm2:1.7b"}
             - {name: OLLAMA_HOST, value: "0.0.0.0:11434"}
-            - {name: OLLAMA_KEEP_ALIVE, value: "2m"}
+            - {name: OLLAMA_KEEP_ALIVE, value: "0"}
             - {name: OLLAMA_NUM_PARALLEL, value: "1"}
           command: ["/bin/sh", "-c"]
           args:
