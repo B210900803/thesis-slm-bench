@@ -1,13 +1,16 @@
 # Kubernetes демо (Mac, Docker Desktop)
 
 ```
-хэрэглэгч ─▶ Service/router ─▶ router pod (03_router, hybrid) ─┬▶ slm-qwen3  (general, tools)
-                                                               ├▶ slm-coder  (code, struct)
-                                                               ├▶ slm-math   (math)
-                                                               └▶ slm-gemma  (docs, write)
+хэрэглэгч ─▶ Service/router ─▶ router pod (03_router, hybrid) ─┬▶ slm-qwen3  (general) qwen3:1.7b
+                                                               ├▶ slm-coder  (code)    qwen2.5-coder:1.5b
+                                                               ├▶ slm-math   (math)    deepseek-r1:1.5b
+                                                               ├▶ slm-gemma  (docs)    gemma3:1b
+                                                               ├▶ slm-tools  (tools)   llama3.2:1b
+                                                               ├▶ slm-struct (struct)  qwen2.5:1.5b
+                                                               └▶ slm-write  (write)   smollm2:1.7b
 ```
 Эрчим хүчний хэмжилт Colab L4 дээр (05/08) хийгдсэн. Энэ нь архитектурыг Kubernetes дээр ажиллуулж буй демо.
-CPU-д тохируулж жижиг Ollama загварууд ашигласан (ConfigMap `router-config`-оос солино).
+7 ангилал тус бүр өөрийн SLM-тэй. CPU-д тохируулж жижиг Ollama загварууд ашигласан (ConfigMap `router-config`-оос солино).
 
 ## 1. Бэлтгэл (нэг удаа)
 1. Docker Desktop суулга → Settings → **Resources**: Memory ≥ 10 GB, Disk ≥ 40 GB
