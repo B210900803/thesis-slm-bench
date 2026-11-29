@@ -1,5 +1,5 @@
 # 7 ангилал -> 7 тусдаа SLM үйлчилгээ + scale-to-zero (Mac/CPU демо). Хэрэглээ:
-#   docker build -f k8s/Dockerfile -t slm-router:1.1 .
+#   docker build -f k8s/Dockerfile -t slm-router:1.2 .
 #   kubectl apply -f k8s/slm-k8s.yaml
 #   kubectl -n slm get deploy -w
 #   kubectl -n slm port-forward svc/router 8080:80
@@ -108,7 +108,7 @@ spec:
       serviceAccountName: slm-router
       containers:
         - name: router
-          image: slm-router:1.1
+          image: slm-router:1.2
           imagePullPolicy: IfNotPresent
           envFrom:
             - configMapRef: {name: router-config}

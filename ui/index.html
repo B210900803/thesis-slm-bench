@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SLM Router</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ------------------------------------------------------------------
+   Дизайны токен
+   void/panel  – Hype-ийн гүн ягаавтар-хар суурь
+   ember       – TipMe-ийн галын градиент: SLM, идэвх, "манай систем"
+   violet      – Hype-ийн нил ягаан: том загвар (27B), арын туяа
+   frost       – Superlinked-ийн мөнгөлөг чип: router
+   ok          – TipMe-ийн ногоон "амжилттай"
+   ------------------------------------------------------------------ */
+:root{
+  --void:#0F0D13; --panel:#19161F; --panel-2:#221E29; --panel-3:#2B2633;
+  --hair:rgba(255,255,255,.08); --hair-2:rgba(255,255,255,.14);
+  --ink:#F4EFEA; --ink-2:#A69FAE; --ink-3:#716A7B;
+  --ember:#F2612A; --ember-hi:#FF8A47; --ember-dim:#7A3519; --ember-deep:#8E2716;
+  --violet:#9483DB; --violet-glow:rgba(148,131,219,.22);
+  --frost-1:#F1F2F4; --frost-2:#D4D8DE; --frost-3:#B9BFC8; --frost-ink:#17151C;
+  --ok:#2FB463; --err:#FF5A6E;
+  --r-xl:28px; --r-lg:20px; --r-md:14px; --r-pill:999px;
+  --font:"Onest", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono:ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--void);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;
+  background:
+    radial-gradient(900px 620px at 8% -120px, var(--violet-glow), transparent 62%),
+    radial-gradient(760px 560px at 102% 100%, rgba(242,97,42,.12), transparent 60%),
+    radial-gradient(rgba(255,255,255,.045) 1px, transparent 1.2px) 0 0/26px 26px,
+    var(--void);}
+button,input{font:inherit;color:inherit}
+code,.mono{font-family:var(--mono);font-size:.86em}
+:focus-visible{outline:2px solid var(--ember-hi);outline-offset:3px}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:22px 24px 56px}
+
+/* ---------------- header ---------------- */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;justify-content:space-between;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:14px}
+.mark{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(155deg,var(--frost-1),var(--frost-3));box-shadow:inset 0 1px 0 #fff, 0 6px 18px -8px rgba(0,0,0,.7)}
+.brand h1{margin:0;font-size:1.35rem;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.brand p{margin:3px 0 0;color:var(--ink-2);font-size:.88rem}
+.right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.status{display:flex;align-items:center;gap:9px;padding:9px 16px;border-radius:var(--r-pill);background:var(--panel);border:1px solid var(--hair);
+  color:var(--ink-2);font-size:.88rem;font-variant-numeric:tabular-nums}
+.status .dot{width:8px;height:8px;border-radius:50%;background:var(--ink-3)}
+.status.live .dot{background:var(--ok);box-shadow:0 0 0 4px rgba(47,180,99,.18)}
+.status.demo .dot{background:var(--ember)}
+.seg{display:flex;gap:4px;padding:5px;border-radius:var(--r-pill);background:var(--panel);border:1px solid var(--hair)}
+.seg button{border:0;background:none;padding:9px 18px;border-radius:var(--r-pill);cursor:pointer;color:var(--ink-2);font-weight:500;transition:background .2s,color .2s}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-selected="true"]{background:var(--ink);color:var(--frost-ink)}
+
+.banner{display:none;margin:0 0 18px;padding:12px 18px;border-radius:var(--r-md);background:rgba(242,97,42,.1);border:1px solid rgba(242,97,42,.3);color:#F7CDB8;font-size:.9rem}
+.banner.show{display:block}
+.banner code{background:rgba(0,0,0,.3);padding:1px 6px;border-radius:6px;color:var(--ink)}
+
+/* ---------------- hero / ask (TipMe ember) ---------------- */
+.hero{position:relative;overflow:hidden;border-radius:var(--r-xl);padding:28px 30px 24px;margin-bottom:20px;
+  background:radial-gradient(130% 170% at 88% -10%, #FF9A52 0%, #EC5A28 20%, var(--ember-deep) 44%, #2B1513 72%, var(--panel) 100%);
+  box-shadow:0 30px 80px -40px rgba(242,97,42,.55), inset 0 1px 0 rgba(255,255,255,.12)}
+.hero h2{margin:0;font-size:clamp(1.6rem,3vw,2.3rem);line-height:1.08;letter-spacing:-.035em;font-weight:700;max-width:22ch}
+.hero p{margin:8px 0 18px;color:rgba(255,240,230,.78);max-width:58ch}
+.ask{display:flex;gap:10px;max-width:880px}
+.ask input{flex:1;min-width:0;padding:16px 22px;border-radius:var(--r-pill);border:1px solid rgba(255,255,255,.16);
+  background:rgba(15,13,19,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:1.05rem}
+.ask input::placeholder{color:rgba(255,235,225,.5)}
+.ask button{border:0;border-radius:var(--r-pill);padding:0 30px;background:var(--ink);color:var(--frost-ink);font-weight:700;cursor:pointer;
+  box-shadow:0 10px 30px -12px rgba(0,0,0,.6);transition:transform .15s}
+.ask button:hover{transform:translateY(-1px)}
+.ask button:disabled{opacity:.55;cursor:wait;transform:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips button{border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.26);border-radius:var(--r-pill);padding:7px 14px;
+  color:rgba(255,240,232,.86);font-size:.86rem;cursor:pointer}
+.chips button:hover{background:rgba(0,0,0,.42);color:#fff}
+
+/* ---------------- stage: circuit board + answer ---------------- */
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:20px;align-items:start}
+.stage>*{min-width:0}
+.board{position:relative;border-radius:var(--r-xl);background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.015));
+  border:1px solid var(--hair);padding:44px 22px 20px;display:grid;grid-template-columns:minmax(0,1fr) 216px minmax(0,1fr);gap:0 58px;align-items:center}
+.board svg.traces{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:visible}
+.col{list-style:none;margin:0;padding:0;display:grid;gap:12px;position:relative;z-index:1}
+.board-foot{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px;color:var(--ink-2);font-size:.8rem;position:relative;z-index:1}
+.board-foot span{display:inline-flex;align-items:center;gap:7px}
+.board-foot i{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+/* SLM модуль */
+.mod{position:relative;border-radius:var(--r-md);padding:12px 14px 12px;background:var(--panel-2);border:1px solid var(--hair);
+  transition:border-color .3s, box-shadow .3s, background .3s}
+.mod-top{display:flex;align-items:center;gap:10px}
+.led{width:10px;height:10px;border-radius:50%;flex:none;background:#3A3542;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);transition:background .3s, box-shadow .3s}
+.mod .name{font-weight:600;font-size:.95rem;line-height:1.2}
+.mod .id{display:block;margin:4px 0 8px 20px;color:var(--ink-2);font-size:.76rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mod .st{display:inline-block;margin-left:20px;padding:2px 9px;border-radius:var(--r-pill);background:rgba(255,255,255,.05);color:var(--ink-3);font-size:.74rem;font-variant-numeric:tabular-nums}
+.mod[data-state="ready"] .led{background:var(--ember-dim);box-shadow:0 0 0 3px rgba(242,97,42,.12)}
+.mod[data-state="ready"] .st{color:var(--ink-2)}
+.mod[data-state="waking"]{border-color:rgba(242,97,42,.45)}
+.mod[data-state="waking"] .led{animation:blink 1s ease-in-out infinite}
+.mod[data-state="waking"] .st,.mod[data-state="busy"] .st{background:rgba(242,97,42,.16);color:#FFC2A3}
+.mod[data-state="busy"]{border-color:rgba(255,138,71,.75);
+  background:radial-gradient(120% 140% at 50% -30%, rgba(242,97,42,.42), rgba(142,39,22,.18) 45%, var(--panel-2) 80%);
+  box-shadow:0 18px 44px -18px rgba(242,97,42,.65)}
+.mod[data-state="busy"] .led{background:var(--ember-hi);box-shadow:0 0 0 4px rgba(255,138,71,.22),0 0 16px 3px rgba(255,138,71,.7)}
+.mod[data-state="error"] .led{background:var(--err)}
+.mod[data-state="error"] .st{color:var(--err)}
+@keyframes blink{0%,100%{background:#3A3542;box-shadow:none}50%{background:var(--ember-hi);box-shadow:0 0 14px 3px rgba(255,138,71,.6)}}
+
+/* Router чип (Superlinked frost) */
+.chip{position:relative;z-index:2;border-radius:18px;padding:14px 14px 16px;color:var(--frost-ink);
+  background:linear-gradient(158deg,var(--frost-1) 0%,var(--frost-2) 52%,var(--frost-3) 100%);
+  box-shadow:inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,.12), 0 26px 50px -22px rgba(0,0,0,.85), 0 0 0 6px rgba(255,255,255,.035)}
+.chip-head{display:flex;align-items:center;gap:8px}
+.chip-head b{font-size:1rem;letter-spacing:-.01em}
+.chip-tag{margin-left:auto;font-size:.7rem;padding:2px 8px;border-radius:var(--r-pill);background:rgba(23,21,28,.08);color:#4A4652;white-space:nowrap}
+.slot{margin:12px 0 12px;padding:9px 10px;border-radius:9px;background:#1B1821;color:#D9DCE2;font-family:var(--mono);font-size:.72rem;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:34px}
+.slot .caret{color:var(--ember-hi)}
+.decision .lbl{font-size:.74rem;color:#5A5662}
+.decision strong{display:block;font-size:1.35rem;line-height:1.15;letter-spacing:-.03em;font-weight:700;margin:2px 0 8px;min-height:1.55rem}
+.conf{height:6px;border-radius:3px;background:rgba(23,21,28,.12);overflow:hidden}
+.conf i{display:block;height:100%;width:0;border-radius:0 3px 3px 0;background:linear-gradient(90deg,var(--violet),var(--ember));transition:width .5s}
+.dmeta{display:flex;justify-content:space-between;margin-top:8px;font-size:.76rem;color:#4A4652}
+.dmeta b{color:var(--frost-ink);font-weight:600}
+
+/* Хариулт (TipMe "Payment received") */
+.answer{border-radius:var(--r-xl);overflow:hidden;background:var(--panel);border:1px solid var(--hair);min-height:100%}
+.ans-top{padding:26px 24px 22px;text-align:center;background:var(--panel-2)}
+.answer.done .ans-top{background:radial-gradient(130% 150% at 50% -20%, #FF9A52 0%, #E2512A 26%, var(--ember-deep) 52%, #2B1513 82%)}
+.answer.err .ans-top{background:radial-gradient(130% 150% at 50% -20%, rgba(255,90,110,.55), #2B1513 70%)}
+.badge{width:46px;height:46px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;background:rgba(255,255,255,.06);border:1px solid var(--hair-2)}
+.answer.done .badge{background:var(--ok);border:3px solid rgba(255,255,255,.22);box-shadow:0 8px 24px -8px rgba(47,180,99,.8)}
+.answer.err .badge{background:var(--err);border-color:rgba(255,255,255,.22)}
+.answer.loading .badge{border:3px solid rgba(255,255,255,.12);border-top-color:var(--ember-hi);animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ans-top h2{margin:0;font-size:1.5rem;line-height:1.15;letter-spacing:-.03em;font-weight:700}
+.ans-top p{margin:6px 0 0;color:rgba(255,240,232,.72);font-size:.88rem}
+.ans-body{padding:20px 22px 22px}
+.ans-q{margin:0 0 10px;color:var(--ink-2);font-size:.86rem}
+.ans-text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.94rem;line-height:1.62;max-height:300px;overflow:auto;padding-right:4px}
+.ans-hint{color:var(--ink-2);font-size:.92rem;margin:0}
+.ans-hint code{background:var(--panel-3);padding:1px 6px;border-radius:6px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:18px}
+.tile{border-radius:var(--r-md);background:var(--panel-2);border:1px solid var(--hair);padding:10px 6px 8px;text-align:center}
+.tile b{display:block;font-size:1.3rem;font-weight:700;letter-spacing:-.03em;line-height:1.1}
+.tile b small{font-size:.7rem;font-weight:500;color:var(--ink-2);margin-left:2px;letter-spacing:0}
+.tile span{display:block;margin-top:4px;font-size:.7rem;color:var(--ink-2);line-height:1.2}
+
+/* Түүх */
+.history{margin-top:26px;border-radius:var(--r-xl);background:var(--panel);border:1px solid var(--hair);padding:20px 22px}
+.history h2,.card h3{margin:0 0 12px;font-size:1.02rem;font-weight:600;letter-spacing:-.01em}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--hair);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{color:var(--ink-3);font-weight:500;font-size:.8rem}
+td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tablewrap{overflow-x:auto}
+.cat-pill{display:inline-block;padding:2px 10px;border-radius:var(--r-pill);background:var(--panel-3);font-size:.8rem;white-space:nowrap}
+
+/* ---------------- Үр дүн (Hype bento) ---------------- */
+.results{display:none}
+.results.show{display:block}
+.res-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin:4px 0 18px}
+.res-head p{margin:0;color:var(--ink-2);max-width:66ch}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.86rem;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.key{width:14px;height:10px;border-radius:0 3px 3px 0;display:inline-block}
+.key.base{background:var(--violet)} .key.us{background:var(--ember)}
+.bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.card{position:relative;overflow:hidden;border-radius:var(--r-lg);background:var(--panel);border:1px solid var(--hair);padding:22px}
+.s8{grid-column:span 8}.s4{grid-column:span 4}.s3{grid-column:span 3}.s7{grid-column:span 7}.s5{grid-column:span 5}.s12{grid-column:span 12}
+.card .how{color:var(--ink-2);font-size:.8rem;margin:-8px 0 0}
+.card.glow{background:radial-gradient(110% 130% at 100% 0%, rgba(242,97,42,.34), rgba(142,39,22,.12) 42%, var(--panel) 72%)}
+.card.vglow{background:radial-gradient(110% 130% at 0% 0%, rgba(148,131,219,.22), var(--panel) 65%)}
+.big{display:flex;align-items:baseline;gap:12px;margin:18px 0 6px;flex-wrap:wrap}
+.big .n{font-size:clamp(3.4rem,8vw,6.2rem);font-weight:800;letter-spacing:-.055em;line-height:.9}
+.big .n.mid{font-size:2.5rem;letter-spacing:-.045em}
+.dir{display:inline-flex;align-items:center;gap:6px;color:var(--ink-2);font-size:.88rem}
+.dir svg{flex:none}
+.bars{display:grid;gap:10px;margin-top:18px}
+.brow{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:10px;font-size:.84rem}
+.brow .who{color:var(--ink-2);white-space:nowrap}
+.barea{display:flex;align-items:center;gap:8px;min-width:0}
+.bar{height:12px;border-radius:0 4px 4px 0;min-width:3px;width:calc((100% - 92px) * var(--p))}
+.bar.base{background:var(--violet)} .bar.us{background:var(--ember)}
+.barea .v{white-space:nowrap;color:var(--ink);font-size:.84rem}
+.card.metric .bars .brow{grid-template-columns:52px minmax(0,1fr)}
+.stars{display:grid;gap:14px;margin-top:20px}
+.srow{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;font-size:.86rem}
+.srow .who{color:var(--ink-2)}
+.starset{position:relative;width:132px;height:24px}
+.starset .fill{position:absolute;inset:0;overflow:hidden}
+.starset svg{display:block}
+.srow b{font-weight:600}
+.ktiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+.ktile{border-radius:var(--r-md);background:var(--panel-2);border:1px solid var(--hair);padding:14px 8px 12px;text-align:center}
+.ktile.on{border-color:rgba(148,131,219,.55);box-shadow:inset 0 0 0 1px rgba(148,131,219,.25)}
+.ktile b{display:block;font-size:2rem;font-weight:700;letter-spacing:-.04em;line-height:1}
+.ktile span{display:block;margin-top:6px;font-size:.76rem;color:var(--ink-2)}
+.card p.txt{color:var(--ink-2);font-size:.88rem;margin:12px 0 0}
+.flow-steps{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:18px;font-size:.8rem;color:var(--ink-2)}
+.flow-steps .g{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.flow-steps b{font-weight:400;padding:5px 11px;border-radius:var(--r-pill);background:var(--panel-2);border:1px solid var(--hair)}
+.flow-steps b.hot{border-color:rgba(242,97,42,.5);color:#FFC2A3}
+.flow-steps i{font-style:normal;color:var(--ink-3)}
+.rrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-top:1px solid var(--hair)}
+.rrow:first-of-type{border-top:0}
+.rrow .nm{display:flex;align-items:center;gap:8px;font-weight:500}
+.rrow .nm i{width:8px;height:8px;border-radius:50%;background:var(--ink-3)}
+.rrow.mine .nm i{background:var(--ember)}
+.rrow .acc{font-size:1.6rem;font-weight:700;letter-spacing:-.03em;text-align:right;line-height:1}
+.rrow .meta{grid-column:1/-1;color:var(--ink-2);font-size:.8rem}
+.catgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px 28px;margin-top:8px}
+.catrow{padding:10px 0;border-top:1px solid var(--hair)}
+.catrow .nm{display:flex;justify-content:space-between;font-size:.88rem;margin-bottom:6px}
+.catrow .nm em{font-style:normal;color:var(--ink-2);font-size:.78rem}
+.catrow .brow{grid-template-columns:44px minmax(0,1fr);font-size:.78rem}
+.catrow .bar{height:8px}
+.note{color:var(--ink-2);font-size:.84rem;max-width:84ch;margin-top:22px;padding-left:14px;border-left:2px solid var(--hair-2)}
+.note p{margin:0 0 8px}
+
+/* ---------------- responsive ---------------- */
+@media (max-width:1100px){
+  .stage{grid-template-columns:1fr}
+}
+@media (max-width:980px){
+  .s8,.s4,.s7,.s5{grid-column:span 12}
+  .s3{grid-column:span 6}
+}
+@media (max-width:760px){
+  .wrap{padding:16px 14px 40px}
+  .hero{padding:24px 18px 20px;border-radius:22px}
+  .ask{flex-direction:column}
+  .ask button{padding:14px}
+  .board{grid-template-columns:1fr 1fr;gap:12px;padding:16px}
+  .board svg.traces{display:none}
+  .chip{grid-column:1/-1;order:-1}
+  .col{grid-column:span 1;align-content:start}
+  .mod .id,.mod .st{margin-left:0}
+  .seg{width:100%}.seg button{flex:1;padding:9px 8px}
+  .right{width:100%}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .s3{grid-column:span 12}
+  .ktiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .brow{grid-template-columns:78px minmax(0,1fr)}
+}
+@media (max-width:420px){
+  .board{padding:12px;gap:10px}
+  .col{gap:10px}
+  .mod{padding:10px 10px}
+  .mod .name{font-size:.88rem}
+  .mod-top{gap:8px}
+  th:nth-child(4),td:nth-child(4),th:nth-child(5),td:nth-child(5){display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+  .mod[data-state="waking"] .led{background:var(--ember-hi)}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect x="5" y="5" width="12" height="12" rx="3" fill="#17151C"/>
+          <path d="M8 2v3M11 2v3M14 2v3M8 17v3M11 17v3M14 17v3M2 8h3M2 11h3M2 14h3M17 8h3M17 11h3M17 14h3" stroke="#17151C" stroke-width="1.6" stroke-linecap="round"/>
+          <circle cx="11" cy="11" r="2" fill="#F2612A"/></svg>
+      </span>
+      <div><h1>SLM Router</h1><p>7 жижиг загвар, нэг router, Kubernetes</p></div>
+    </div>
+    <div class="right">
+      <div class="status" id="status" role="status"><span class="dot"></span><span id="statusText">Холбогдож байна…</span></div>
+      <nav class="seg" role="tablist" aria-label="Хэсэг">
+        <button role="tab" aria-selected="true" aria-controls="tab-try" id="t-try">Туршиж үзэх</button>
+        <button role="tab" aria-selected="false" aria-controls="tab-results" id="t-results">Туршилтын үр дүн</button>
+      </nav>
+    </div>
+  </header>
+
+  <p class="banner" id="demoBanner">Router-т холбогдсонгүй, жишээ горимд ажиллаж байна: хариултууд бодит биш. Бодит системийг ашиглахын тулд <code>kubectl -n slm port-forward svc/router 8080:80</code> ажиллуулаад <code>http://localhost:8080</code> хаягийг нээнэ үү.</p>
+
+  <!-- ================= ТУРШИЖ ҮЗЭХ ================= -->
+  <section id="tab-try" role="tabpanel" aria-labelledby="t-try">
+    <div class="hero">
+      <h2>Асуулт бүр өөрт тохирох жижиг загвар руу</h2>
+      <p>Router асуултыг 10 мс орчимд ангилж, 7 SLM-ийн нэг рүү илгээнэ. Ашиглагдаагүй SLM унтарч цахилгаан хэмнэнэ.</p>
+      <form class="ask" id="askForm">
+        <label for="q" class="visually-hidden">Асуулт</label>
+        <input id="q" autocomplete="off" placeholder="Асуултаа англиар бичнэ үү" required>
+        <button id="askBtn" type="submit">Асуух</button>
+      </form>
+      <div class="chips" id="examples" aria-label="Жишээ асуултууд"></div>
+    </div>
+
+    <div class="stage">
+      <div class="board" id="board" aria-label="Router ба 7 SLM">
+        <svg class="traces" id="traces" aria-hidden="true"></svg>
+        <ul class="col" id="colL"></ul>
+        <div class="chip" id="routerNode">
+          <div class="chip-head">
+            <svg width="16" height="16" viewBox="0 0 22 22" fill="none" aria-hidden="true"><rect x="5" y="5" width="12" height="12" rx="3" fill="#17151C"/><circle cx="11" cy="11" r="2" fill="#F2612A"/></svg>
+            <b>Router</b><span class="chip-tag" id="routerSub">hybrid</span>
+          </div>
+          <div class="slot" id="slot"><span class="caret">›</span> асуулт хүлээж байна</div>
+          <div class="decision" aria-live="polite">
+            <div class="lbl">Сонгосон ангилал</div>
+            <strong id="dCat">—</strong>
+            <div class="conf"><i id="dConf"></i></div>
+            <div class="dmeta"><span>итгэл <b id="dP">–</b></span><span><b id="dMs">–</b></span></div>
+          </div>
+        </div>
+        <ul class="col" id="colR"></ul>
+        <div class="board-foot">
+          <span><i style="background:#3A3542"></i>унтарсан, 0 pod</span>
+          <span><i style="background:var(--ember-dim)"></i>асаалттай</span>
+          <span><i style="background:var(--ember-hi);box-shadow:0 0 8px var(--ember-hi)"></i>хариулж байна</span>
+        </div>
+      </div>
+
+      <article class="answer" id="answer" aria-live="polite"></article>
+    </div>
+
+    <section class="history">
+      <h2>Сүүлийн асуултууд</h2>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Асуулт</th><th>Ангилал</th><th>Загвар</th><th class="num">Router</th><th class="num">Асаалт</th><th class="num">Хариулт</th></tr></thead>
+          <tbody id="historyBody"><tr><td colspan="6" style="color:var(--ink-2)">Одоогоор асуулт алга. Дээрх жишээнүүдээс нэгийг дарж үзээрэй.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </section>
+
+  <!-- ================= ТУРШИЛТЫН ҮР ДҮН ================= -->
+  <section id="tab-results" class="results" role="tabpanel" aria-labelledby="t-results">
+    <div class="res-head">
+      <p>Google Colab-ийн нэг NVIDIA L4 GPU дээр 7 SLM бүхий системийг нэг том загвартай (Gemma 3 27B) ижил асуултаар харьцуулсан. Эрчим хүч нь хариулт үүсгэх хугацааны GPU-ийн нийт зарцуулалт.</p>
+      <div class="legend" aria-label="Тайлбар"><span><i class="key base"></i>Том загвар (27B)</span><span><i class="key us"></i>7 SLM + router</span></div>
+    </div>
+    <div class="bento" id="bento"></div>
+    <div class="note">
+      <p>Чанарыг Claude Sonnet 5.5 загвар аль системийнх болохыг мэдэхгүйгээр 1–5 оноогоор үнэлсэн (англи асуулт, 512 токен хүртэл). Монгол хэлээр хийсэн анхны туршилтад жижиг загварууд орос хэлээр хариулах, давтах алдаа гаргаж 2.0 оноо авсан тул чанарын туршилтыг англиар хийсэн.</p>
+      <p>Kubernetes дээрх систем GPU-гүй зөөврийн компьютер дээр ажилладаг тул “Туршиж үзэх” хэсгийн хариултын хугацаа эдгээр тооноос удаан.</p>
+      <p id="srcLine"></p>
+    </div>
+  </section>
+</div>
+
+<script>
+"use strict";
+/* ---------- тогтмол өгөгдөл ---------- */
+// Загварын нэрийг router-ийн /healthz-оос шинэчилнэ (ConfigMap-аас солигдвол UI дагана)
+const SLMS = [
+  {cat:"general", name:"Ерөнхий мэдлэг", dep:"slm-qwen3",  model:"qwen3:1.7b",         side:"L"},
+  {cat:"code",    name:"Код",            dep:"slm-coder",  model:"qwen2.5-coder:1.5b", side:"L"},
+  {cat:"math",    name:"Математик",      dep:"slm-math",   model:"deepseek-r1:1.5b",   side:"L"},
+  {cat:"tools",   name:"Хэрэгсэл, API",  dep:"slm-tools",  model:"llama3.2:1b",        side:"L"},
+  {cat:"docs",    name:"Баримт бичиг",   dep:"slm-gemma",  model:"gemma3:1b",          side:"R"},
+  {cat:"struct",  name:"JSON, бүтэц",    dep:"slm-struct", model:"qwen2.5:1.5b",       side:"R"},
+  {cat:"write",   name:"Зохиол бичих",   dep:"slm-write",  model:"smollm2:1.7b",       side:"R"},
+];
+const CAT_NAME = Object.fromEntries(SLMS.map(s => [s.cat, s.name]));
+const EXAMPLES = ["What is the capital of Mongolia?","Write a fibonacci function in Python","Solve the equation 2x + 5 = 17",
+  "Write an API call to get the weather in Ulaanbaatar","Output a JSON with fields name, age, city for a person","Write a short poem about the steppe"];
+
+// results.json (12_ui_results.py) байхгүй үед харуулах эцсийн тоо
+let RESULTS = {
+  generated: null,
+  metrics: [
+    {title:"Цахилгаан, нэг асуулт", how:"бодит урттай хариулт, Жоуль", base:1712, us:582, unit:"Ж", better:"low", digits:0},
+    {title:"Цахилгаан, нэг токен", how:"Жоуль / үүсгэсэн токен", base:11.07, us:2.97, unit:"Ж", better:"low", digits:2},
+    {title:"Хариултын хугацаа", how:"нэг асуулт, секунд", base:24.3, us:12.9, unit:"с", better:"low", digits:1},
+    {title:"Хариултын чанар", how:"LLM үнэлгээ, 1–5 оноо", base:3.90, us:3.81, unit:"", better:"high", max:5, digits:2, pct:97.6},
+    {title:"Цахилгаан, 100 токен", how:"хариултын урт тогтмол, мВт·ц", base:305.5, us:81.9, unit:"мВт·ц", better:"low", digits:1},
+    {title:"Ашиглалтын зардал", how:"нэг асуулт, төгрөг (275₮/кВт·ц)", base:0.084, us:0.023, unit:"₮", better:"low", digits:3},
+  ],
+  routers: [
+    {name:"Өөрийн router (hybrid)", acc:94.3, n:35, ms:9.5, cost:"≈0 ₮"},
+    {name:"Jev (OpenRouter API)", acc:90.5, n:21, ms:259, cost:"0.076 ₮"},
+  ],
+  quality: [],
+  k8s: {cold_mean_s:6.6, cold_min_s:5.0, cold_max_s:8.1, n:7},
+};
+
+/* ---------- төлөв ---------- */
+let LIVE = false, ALWAYS_ON = false, IDLE_LIMIT = 120, routing = false, busyDep = null, wakingDep = null, scale = {}, asked = [];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const parts = ms => ms == null ? {v:"–", u:""} : ms < 1000 ? {v:String(Math.round(ms * 10) / 10), u:"мс"} : {v:(ms / 1000).toFixed(1), u:"с"};
+const fmtS = ms => { const p = parts(ms); return p.u ? `${p.v} ${p.u}` : p.v; };
+const slmOf = cat => SLMS.find(x => x.cat === cat);
+
+/* ---------- самбар ---------- */
+function renderBoard(){
+  const li = s => `<li class="mod" id="mod-${s.dep}" data-state="off">
+      <div class="mod-top"><i class="led" aria-hidden="true"></i><span class="name">${s.name}</span></div>
+      <code class="id">${esc(s.model)}</code>
+      <span class="st" id="st-${s.dep}">унтарсан</span></li>`;
+  $("#colL").innerHTML = SLMS.filter(s => s.side === "L").map(li).join("");
+  $("#colR").innerHTML = SLMS.filter(s => s.side === "R").map(li).join("");
+}
+function modState(dep){
+  if (dep === busyDep) return "busy";
+  if (dep === wakingDep) return "waking";
+  if (ALWAYS_ON) return "ready";
+  const s = scale[dep];
+  if (!s) return "off";
+  if (s.error) return "error";
+  if (s.ready >= 1) return "ready";
+  if (s.replicas >= 1) return "waking";
+  return "off";
+}
+const STATE_TEXT = {off:"унтарсан", ready:"асаалттай", waking:"асаж байна…", busy:"хариулж байна…", error:"алдаа"};
+function stateText(s, st){
+  const info = scale[s.dep];
+  if (st === "ready" && !ALWAYS_ON && info && info.idle_s != null){
+    const left = Math.max(0, Math.round(IDLE_LIMIT - info.idle_s));
+    return left > 0 ? `${left} с-д унтарна` : "унтарч байна…";
+  }
+  return STATE_TEXT[st];
+}
+function paintModules(){
+  let on = 0;
+  for (const s of SLMS){
+    const st = modState(s.dep), el = $(`#mod-${s.dep}`);
+    if (!el) continue;
+    el.dataset.state = st;
+    $(`#st-${s.dep}`).textContent = stateText(s, st);
+    if (st !== "off" && st !== "error") on++;
+  }
+  if (LIVE) $("#statusText").textContent = `Асаалттай SLM ${on} / ${SLMS.length}`;
+  drawTraces();
+}
+
+/* хэвлэмэл хавтангийн зам: чипээс хэвтээ гарч, дундаа босоо эргэж, модуль руу орно */
+function orth(sx, sy, ex, ey, mx){
+  const dy = ey - sy;
+  if (Math.abs(dy) < 1) return `M${sx},${sy} H${ex}`;
+  const r = Math.min(10, Math.abs(dy) / 2, Math.abs(mx - sx), Math.abs(ex - mx));
+  const d1 = Math.sign(mx - sx), d2 = Math.sign(ex - mx), v = Math.sign(dy);
+  return `M${sx},${sy} H${mx - d1 * r} Q${mx},${sy} ${mx},${sy + v * r} V${ey - v * r} Q${mx},${ey} ${mx + d2 * r},${ey} H${ex}`;
+}
+function drawTraces(){
+  const svg = $("#traces"), board = $("#board");
+  if ($("#tab-try").hidden || getComputedStyle(svg).display === "none") return;
+  const b = board.getBoundingClientRect(), c = $("#routerNode").getBoundingClientRect();
+  const lit = busyDep || wakingDep;
+  const rel = r => ({l:r.left - b.left, r:r.right - b.left, t:r.top - b.top, h:r.height});
+  const C = rel(c);
+  let back = "", front = "", pads = "";
+  for (const side of ["L", "R"]){
+    const mods = SLMS.filter(s => s.side === side);
+    mods.forEach((s, i) => {
+      const m = rel($(`#mod-${s.dep}`).getBoundingClientRect());
+      const py = C.t + C.h * (i + 1) / (mods.length + 1);
+      const sx = side === "L" ? C.l : C.r, ex = side === "L" ? m.r : m.l, ey = m.t + m.h / 2;
+      const d = orth(sx, py, ex, ey, (sx + ex) / 2);
+      const st = modState(s.dep);
+      if (s.dep === lit){
+        front += `<path d="${d}" stroke="rgba(242,97,42,.28)" stroke-width="7" fill="none" stroke-linecap="round"/>
+                  <path class="flow" d="${d}" stroke="var(--ember-hi)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-dasharray="3 7"/>`;
+      } else if (st === "ready"){
+        back += `<path d="${d}" stroke="rgba(242,97,42,.42)" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-dasharray="1.5 5"/>`;
+      } else {
+        back += `<path d="${d}" stroke="#2E2937" stroke-width="1.6" fill="none"/>`;
+      }
+      const px = side === "L" ? C.l - 7 : C.r + 1;
+      pads += `<rect x="${px}" y="${py - 2.5}" width="6" height="5" rx="1.2" fill="#C3C8D0"/>
+               <circle cx="${ex}" cy="${ey}" r="3" fill="${s.dep === lit ? "var(--ember-hi)" : st === "ready" ? "var(--ember-dim)" : "#3A3542"}"/>`;
+    });
+  }
+  // асуулт чип рүү орох зам (дээрээс)
+  const cx = C.l + (C.r - C.l) / 2, inLive = routing || lit;
+  const din = `M${cx},4 V${C.t}`;
+  front += inLive
+    ? `<path d="${din}" stroke="rgba(148,131,219,.3)" stroke-width="7" fill="none"/><path class="flow" d="${din}" stroke="var(--violet)" stroke-width="2.2" fill="none" stroke-dasharray="3 7" stroke-linecap="round"/>`
+    : `<path d="${din}" stroke="#2E2937" stroke-width="1.6" fill="none"/>`;
+  pads += `<rect x="${cx - 3}" y="${C.t - 7}" width="6" height="6" rx="1.2" fill="#C3C8D0"/>`;
+  svg.setAttribute("viewBox", `0 0 ${b.width} ${b.height}`);
+  svg.innerHTML = `<style>.flow{animation:flow .7s linear infinite}@keyframes flow{to{stroke-dashoffset:-20}}
+    @media (prefers-reduced-motion:reduce){.flow{animation:none}}</style>${back}${front}${pads}`;
+}
+
+/* ---------- хариултын карт ---------- */
+const CHECK = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 10.5l3.2 3.2L15 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function answerEmpty(){
+  const a = $("#answer"); a.className = "answer";
+  a.innerHTML = `<div class="ans-top"><div class="badge" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M4 10h12M11 5l5 5-5 5" stroke="#A69FAE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h2>Хариулт</h2><p>Асуулт асуухад энд гарна</p></div>
+    <div class="ans-body"><p class="ans-hint">Router ангилж, тохирох SLM-ийг асааж хариулна. Унтарсан SLM асахад хэдэн секунд нэмэгдэнэ.</p></div>`;
+}
+function answerLoading(q, text){
+  const a = $("#answer"); a.className = "answer loading";
+  a.innerHTML = `<div class="ans-top"><div class="badge" aria-hidden="true"></div><h2 id="ansTitle">${esc(text)}</h2><p id="ansSub">түр хүлээнэ үү</p></div>
+    <div class="ans-body"><p class="ans-q">${esc(q)}</p></div>`;
+}
+function setLoading(text, sub){
+  const t = $("#ansTitle"), p = $("#ansSub");
+  if (t) t.textContent = text;
+  if (p && sub) p.textContent = sub;
+}
+function tile(p, label){ return `<div class="tile"><b>${esc(p.v)}${p.u ? `<small>${p.u}</small>` : ""}</b><span>${label}</span></div>`; }
+function answerDone(q, s, r, d){
+  const a = $("#answer"); a.className = "answer done";
+  a.innerHTML = `<div class="ans-top"><div class="badge">${CHECK}</div><h2>Хариулт ирлээ</h2><p>${esc(s.name)}, ${esc(d.model)}</p></div>
+    <div class="ans-body"><p class="ans-q">${esc(q)}</p><div class="ans-text">${esc(d.answer)}</div>
+      <div class="tiles">
+        ${tile(parts(r.router_ms), "router")}
+        ${tile(d.cold_start_ms ? parts(d.cold_start_ms) : {v:"0", u:""}, d.cold_start_ms ? "асаалт" : "асаалттай байсан")}
+        ${tile(parts(d.slm_ms), "хариулт")}
+        ${tile({v:d.tokens ?? "–", u:""}, "токен")}
+      </div></div>`;
+}
+function answerError(q, msg){
+  const a = $("#answer"); a.className = "answer err";
+  a.innerHTML = `<div class="ans-top"><div class="badge" aria-hidden="true"><b style="font-size:1.3rem;color:#fff">!</b></div><h2>Хариулт ирсэнгүй</h2><p>${esc(msg)}</p></div>
+    <div class="ans-body"><p class="ans-q">${esc(q)}</p><p class="ans-hint">SLM pod-ууд ажиллаж байгаа эсэхийг <code>kubectl -n slm get pods</code> командаар шалгаад дахин асууна уу.</p></div>`;
+}
+function setDecision(r){
+  const s = r && slmOf(r.category);
+  $("#dCat").textContent = s ? s.name : (r ? r.category : "—");
+  $("#dConf").style.width = r ? `${Math.round((r.confidence || 0) * 100)}%` : "0";
+  $("#dP").textContent = r ? (r.confidence || 0).toFixed(2) : "–";
+  $("#dMs").textContent = r ? fmtS(r.router_ms) : "–";
+}
+
+/* ---------- API ---------- */
+async function api(path, body){
+  const r = await fetch(path, body ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)} : {});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.detail || `HTTP ${r.status}`);
+  return d;
+}
+async function pollScale(){
+  if (!LIVE) return;
+  try { scale = await api("/scale"); } catch (e) { /* дараагийн удаа дахин оролдоно */ }
+  paintModules();
+}
+
+/* ---------- жишээ горим (router-гүй үед) ---------- */
+const DEMO_RULES = [["math",/solve|equation|derivative|integral|\d+\s*[+\-*/=]\s*\d+/i],["code",/python|function|sql|javascript|bug|code/i],
+  ["struct",/json|yaml|csv|xml|schema/i],["tools",/api call|weather|email|calendar|flight|convert/i],
+  ["docs",/summar|contract|report|official|minutes/i],["write",/poem|story|essay/i]];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function demoRoute(q){
+  await sleep(450);
+  const hit = DEMO_RULES.find(([, re]) => re.test(q));
+  return {category: hit ? hit[0] : "general", confidence: hit ? 0.8 : 0.55, router_ms: 9.5};
+}
+async function demoAsk(q, cat, onReady){
+  const s = slmOf(cat), wasOff = !(scale[s.dep] && scale[s.dep].ready);
+  let cold = 0;
+  if (wasOff){ wakingDep = s.dep; paintModules(); cold = 2400; await sleep(cold); scale[s.dep] = {replicas:1, ready:1, idle_s:0}; wakingDep = null; }
+  busyDep = s.dep; paintModules(); onReady(); await sleep(1600);
+  return {category:cat, model:s.model, deployment:s.dep, cold_start_ms:cold, slm_ms:1600, tokens:null,
+    answer:`Энэ бол жишээ горим. Бодит системд энэ асуултад ${s.model} загвар хариулна.`};
+}
+
+/* ---------- асуух ---------- */
+async function ask(q){
+  const btn = $("#askBtn"); btn.disabled = true;
+  $("#slot").innerHTML = `<span class="caret">›</span> ${esc(q)}`;
+  setDecision(null); $("#dCat").textContent = "ангилж байна…";
+  answerLoading(q, "Ангилж байна");
+  routing = true; drawTraces();
+  let r, s;
+  try {
+    r = LIVE ? await api("/v1/route", {query:q}) : await demoRoute(q);
+    routing = false;
+    s = slmOf(r.category);
+    setDecision(r);
+    const st = modState(s.dep);
+    const cold = st === "off" || st === "waking";
+    setLoading(cold ? `${s.name} асаж байна` : `${s.name} хариулж байна`, s.model);
+    let d;
+    if (LIVE){
+      if (cold) wakingDep = s.dep; else busyDep = s.dep;
+      paintModules();
+      const poll = setInterval(async () => {
+        await pollScale();
+        if (wakingDep === s.dep && scale[s.dep] && scale[s.dep].ready >= 1){
+          wakingDep = null; busyDep = s.dep; paintModules(); setLoading(`${s.name} хариулж байна`, s.model);
+        }
+      }, 1500);
+      try { d = await api("/v1/ask", {query:q, category:r.category}); } finally { clearInterval(poll); }
+    } else {
+      d = await demoAsk(q, r.category, () => setLoading(`${s.name} хариулж байна`, s.model));
+    }
+    busyDep = null; wakingDep = null;
+    answerDone(q, s, r, d);
+    asked.unshift({q, cat:s.name, model:d.model, router:r.router_ms, cold:d.cold_start_ms, slm:d.slm_ms});
+    if (window.innerWidth < 1100) $("#answer").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"});
+  } catch (e) {
+    routing = false; busyDep = null; wakingDep = null;
+    answerError(q, e.message);
+    asked.unshift({q, cat:r ? (CAT_NAME[r.category] || r.category) : "–", model:"алдаа", router:r && r.router_ms, cold:null, slm:null});
+  }
+  renderHistory(); btn.disabled = false; await pollScale(); paintModules();
+}
+function renderHistory(){
+  $("#historyBody").innerHTML = asked.slice(0, 10).map(h => `<tr><td>${esc(h.q)}</td><td><span class="cat-pill">${esc(h.cat)}</span></td><td class="mono">${esc(h.model)}</td>
+    <td class="num">${fmtS(h.router)}</td><td class="num">${h.cold ? fmtS(h.cold) : "–"}</td><td class="num">${fmtS(h.slm)}</td></tr>`).join("");
+}
+
+/* ---------- туршилтын үр дүн ---------- */
+const ARROW = up => `<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="7" fill="${up ? "rgba(148,131,219,.25)" : "rgba(47,180,99,.22)"}"/>
+  <path d="${up ? "M7 10V4M4.5 6.5L7 4l2.5 2.5" : "M7 4v6M4.5 7.5L7 10l2.5-2.5"}" stroke="${up ? "#C9BFF2" : "#7EE0A5"}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const f1 = x => Number(x).toFixed(1);
+const fmtV = (m, x) => `${m.digits == null ? x : Number(x).toFixed(m.digits)}${m.unit ? " " + m.unit : ""}`;
+const pctOf = m => m.pct ?? (m.better === "low" ? (1 - m.us / m.base) * 100 : m.us / m.base * 100);
+function bars(m, labels = ["27B", "7 SLM"]){
+  const max = m.max || Math.max(m.base, m.us);
+  const row = (cls, who, x) => `<div class="brow"><span class="who">${who}</span><span class="barea" title="${who}: ${fmtV(m, x)}">
+    <span class="bar ${cls}" style="--p:${(x / max).toFixed(4)}"></span><span class="v">${fmtV(m, x)}</span></span></div>`;
+  return `<div class="bars">${row("base", labels[0], m.base)}${row("us", labels[1], m.us)}</div>`;
+}
+function deltaText(m){
+  const p = pctOf(m);
+  if (m.better === "low") return p >= 0 ? {n:`−${Math.round(p)}%`, t:"бага"} : {n:`+${Math.round(-p)}%`, t:"их"};
+  return p <= 100 ? {n:`${p.toFixed(1)}%`, t:"хадгалагдсан"} : {n:`+${(p - 100).toFixed(1)}%`, t:"27B-ээс өндөр"};
+}
+function starSvg(color){
+  const star = x => `<path transform="translate(${x},0)" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="${color}"/>`;
+  return `<svg width="132" height="24" viewBox="0 0 132 24">${[0, 27, 54, 81, 108].map(star).join("")}</svg>`;
+}
+function stars(score, color){
+  return `<span class="starset" role="img" aria-label="${score.toFixed(2)} / 5">${starSvg("#2E2937")}<span class="fill" style="width:${(score / 5 * 100).toFixed(1)}%">${starSvg(color)}</span></span>`;
+}
+function renderResults(){
+  const ms = RESULTS.metrics.slice();
+  const qi = ms.findIndex(m => m.better === "high");
+  const quality = qi >= 0 ? ms.splice(qi, 1)[0] : null;
+  const hero = ms.shift();
+  let html = "";
+  if (hero){
+    const dt = deltaText(hero);
+    html += `<article class="card glow ${quality ? "s8" : "s12"}"><h3>${esc(hero.title)}</h3><p class="how">${esc(hero.how)}, Gemma 3 27B-тэй харьцуулахад</p>
+      <div class="big"><span class="n">${dt.n}</span><span class="dir">${ARROW(false)}${dt.t}</span></div>${bars(hero, ["Том загвар", "7 SLM"])}</article>`;
+  }
+  if (quality){
+    const dt = deltaText(quality);
+    html += `<article class="card vglow s4"><h3>${esc(quality.title)}</h3><p class="how">${esc(quality.how)}</p>
+      <div class="big"><span class="n mid">${dt.n}</span><span class="dir">${dt.t}</span></div>
+      <div class="stars">
+        <div class="srow"><span class="who">27B</span>${stars(quality.base, "var(--violet)")}<b>${quality.base.toFixed(2)}</b></div>
+        <div class="srow"><span class="who">7 SLM</span>${stars(quality.us, "var(--ember)")}<b>${quality.us.toFixed(2)}</b></div>
+      </div></article>`;
+  }
+  for (const m of ms){
+    const dt = deltaText(m);
+    html += `<article class="card metric s3"><h3>${esc(m.title)}</h3><p class="how">${esc(m.how)}</p>
+      <div class="big"><span class="n mid">${dt.n}</span><span class="dir">${ARROW(m.better !== "low")}${dt.t}</span></div>${bars(m)}</article>`;
+  }
+  const k = RESULTS.k8s;
+  if (k){
+    html += `<article class="card s7"><h3>Kubernetes, scale-to-zero</h3><p class="how">Ашиглагдаагүй SLM 0 pod болж бүрэн унтардаг. Асуулт ирэхэд асна.</p>
+      <div class="ktiles">
+        <div class="ktile on"><b>${f1(k.cold_mean_s)}</b><span>с, дундаж асаалт</span></div>
+        <div class="ktile"><b>${f1(k.cold_min_s)}</b><span>с, хамгийн хурдан</span></div>
+        <div class="ktile"><b>${f1(k.cold_max_s)}</b><span>с, хамгийн удаан</span></div>
+        <div class="ktile"><b>${k.n}</b><span>удаа хэмжсэн</span></div>
+      </div>
+      <div class="flow-steps" aria-label="SLM-ийн амьдралын мөчлөг">${["0 pod, унтарсан", "асуулт ирнэ", `1 pod, ~${f1(k.cold_mean_s)} с-д асна`, "хариулна", `${Math.round(IDLE_LIMIT)} с сул бол унтарна`]
+        .map((t, i) => `<span class="g">${i ? "<i>→</i>" : ""}<b class="${i === 2 ? "hot" : ""}">${t}</b></span>`).join("")}</div></article>`;
+  }
+  html += `<article class="card ${k ? "s5" : "s12"}"><h3>Router-уудын харьцуулалт</h3><p class="how">зөв ангилсан хувь</p><div style="margin-top:10px">` +
+    RESULTS.routers.map(r => `<div class="rrow ${/Өөрийн/.test(r.name) ? "mine" : ""}"><span class="nm"><i></i>${esc(r.name)}</span><span class="acc">${r.acc}%</span>
+      <span class="meta">${r.n} асуулт, ${r.ms == null ? "–" : r.ms + " мс"}, ${esc(r.cost)} / асуулт</span></div>`).join("") +
+    `</div><p class="txt">Jev-ийн API төлбөр системийн нийт зардлын ихэнхийг эзэлсэн тул өөрийн router-ийг сонгосон.</p></article>`;
+  if (RESULTS.quality && RESULTS.quality.length){
+    const m = {max:5, digits:2, unit:""};
+    html += `<article class="card s12"><h3>Чанар ангиллаар</h3><p class="how">LLM үнэлгээ, 1–5 оноо</p><div class="catgrid">` +
+      RESULTS.quality.map(q => {
+        const win = q.us > q.base ? "7 SLM илүү" : q.us < q.base ? "27B илүү" : "тэнцүү";
+        return `<div class="catrow"><div class="nm"><span>${esc(CAT_NAME[q.cat] || q.cat)}</span><em>${win}</em></div>${bars({...m, base:q.base, us:q.us})}</div>`;
+      }).join("") + `</div></article>`;
+  } else {
+    html += `<article class="card s12"><h3>Чанар ангиллаар</h3><p class="txt" style="margin-top:0">Математикт хоёр систем адил 5/5 авсан. Ерөнхий мэдлэг, зохиол бичихэд 7 SLM, код, баримт бичиг, бүтэц, хэрэгсэлд том загвар илүү оноо авсан. Ангилал бүрийн тоог харахын тулд <code>python 12_ui_results.py</code> ажиллуулна уу.</p></article>`;
+  }
+  $("#bento").innerHTML = html;
+  $("#srcLine").textContent = RESULTS.generated
+    ? `Тоонууд туршилтын файлуудаас ${RESULTS.generated}-нд үүсгэсэн results.json-оос: ${(RESULTS.sources || []).join(", ")}.`
+    : "Тоонууд туршилтын эцсийн үр дүнгээс.";
+}
+
+/* ---------- таб ---------- */
+function selectTab(id){
+  const results = id === "t-results";
+  $("#t-try").setAttribute("aria-selected", String(!results));
+  $("#t-results").setAttribute("aria-selected", String(results));
+  $("#tab-try").hidden = results;
+  $("#tab-results").classList.toggle("show", results);
+  try { window.history.replaceState(null, "", results ? "#results" : location.pathname); } catch (e) {}
+  if (!results) requestAnimationFrame(() => drawTraces());
+}
+
+/* ---------- эхлэл ---------- */
+async function init(){
+  renderBoard(); answerEmpty();
+  try { const d = await api("results.json"); if (d && d.metrics && d.metrics.length) RESULTS = {...RESULTS, ...d}; } catch (e) { /* суулгасан тоог ашиглана */ }
+  renderResults();
+  $("#examples").innerHTML = EXAMPLES.map(e => `<button type="button">${esc(e)}</button>`).join("");
+  $("#examples").addEventListener("click", ev => {
+    if (ev.target.tagName === "BUTTON" && !$("#askBtn").disabled){ $("#q").value = ev.target.textContent; ask(ev.target.textContent); }
+  });
+  $("#askForm").addEventListener("submit", ev => { ev.preventDefault(); const q = $("#q").value.trim(); if (q && !$("#askBtn").disabled) ask(q); });
+  $("#t-try").addEventListener("click", () => selectTab("t-try"));
+  $("#t-results").addEventListener("click", () => selectTab("t-results"));
+  window.addEventListener("resize", () => drawTraces());
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => drawTraces());
+  if (location.hash === "#results") selectTab("t-results");
+  try {
+    const h = await api("/healthz");
+    LIVE = true; ALWAYS_ON = !h.scale_to_zero; IDLE_LIMIT = h.idle_seconds || 120;
+    for (const s of SLMS){ const m = h.models && h.models[s.cat]; if (m){ s.model = m.model; s.dep = m.deployment; } }
+    renderBoard();
+    $("#status").className = "status live";
+    $("#routerSub").textContent = h.backend;
+    renderResults();
+    await pollScale(); setInterval(pollScale, 3000);
+  } catch (e) {
+    LIVE = false; $("#status").className = "status demo"; $("#statusText").textContent = "Жишээ горим";
+    $("#demoBanner").classList.add("show");
+  }
+  paintModules();
+}
+init();
+</script>
+</body>
+</html>

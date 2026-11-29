@@ -1,0 +1,149 @@
+{
+ "generated": "2026-11-29 19:56",
+ "sources": [
+  "answers_baseline.json",
+  "answers_slm_local.json",
+  "judged.json",
+  "energy_systems.csv",
+  "router_eval_hybrid.json",
+  "router_eval_e5.json",
+  "router_eval_tfidf.json",
+  "k8s_demo.json"
+ ],
+ "metrics": [
+  {
+   "title": "Цахилгаан, нэг асуулт",
+   "how": "бодит урттай хариулт, 21 асуулт, Жоуль",
+   "base": 1712.0,
+   "us": 582.0,
+   "unit": "Ж",
+   "better": "low",
+   "digits": 0,
+   "pct": 66.0
+  },
+  {
+   "title": "Цахилгаан, нэг токен",
+   "how": "Жоуль / үүсгэсэн токен",
+   "base": 11.07,
+   "us": 2.97,
+   "unit": "Ж",
+   "better": "low",
+   "digits": 2,
+   "pct": 73.1
+  },
+  {
+   "title": "Хариултын хугацаа",
+   "how": "нэг асуулт, секунд",
+   "base": 24.3,
+   "us": 12.9,
+   "unit": "с",
+   "better": "low",
+   "digits": 1,
+   "pct": 46.9
+  },
+  {
+   "title": "Хариултын чанар",
+   "how": "LLM үнэлгээ, 1–5 оноо",
+   "base": 3.9,
+   "us": 3.81,
+   "unit": "",
+   "better": "high",
+   "digits": 2,
+   "pct": 97.6,
+   "max": 5
+  },
+  {
+   "title": "Цахилгаан, 100 токен",
+   "how": "хариултын урт тогтмол, мВт·ц",
+   "base": 305.5,
+   "us": 81.9,
+   "unit": "мВт·ц",
+   "better": "low",
+   "digits": 1,
+   "pct": 73.2
+  },
+  {
+   "title": "Ашиглалтын зардал",
+   "how": "нэг асуулт, төгрөг (275₮/кВт·ц)",
+   "base": 0.084,
+   "us": 0.023,
+   "unit": "₮",
+   "better": "low",
+   "digits": 3,
+   "pct": 73.2
+  }
+ ],
+ "routers": [
+  {
+   "name": "Өөрийн router (hybrid)",
+   "acc": 94.3,
+   "n": 35,
+   "ms": null,
+   "cost": "≈0 ₮"
+  },
+  {
+   "name": "Өөрийн router (e5)",
+   "acc": 91.4,
+   "n": 35,
+   "ms": 8.4,
+   "cost": "≈0 ₮"
+  },
+  {
+   "name": "Өөрийн router (TF-IDF)",
+   "acc": 91.4,
+   "n": 35,
+   "ms": 1.1,
+   "cost": "≈0 ₮"
+  },
+  {
+   "name": "Jev (OpenRouter API)",
+   "acc": 90.5,
+   "n": 21,
+   "ms": 259,
+   "cost": "0.077 ₮"
+  }
+ ],
+ "quality": [
+  {
+   "cat": "general",
+   "base": 4.33,
+   "us": 4.67
+  },
+  {
+   "cat": "code",
+   "base": 4,
+   "us": 3.67
+  },
+  {
+   "cat": "math",
+   "base": 5,
+   "us": 5
+  },
+  {
+   "cat": "tools",
+   "base": 3,
+   "us": 2.67
+  },
+  {
+   "cat": "docs",
+   "base": 4,
+   "us": 3.33
+  },
+  {
+   "cat": "struct",
+   "base": 3.67,
+   "us": 3.33
+  },
+  {
+   "cat": "write",
+   "base": 3.33,
+   "us": 4
+  }
+ ],
+ "k8s": {
+  "cold_mean_s": 6.6,
+  "cold_min_s": 5.0,
+  "cold_max_s": 8.1,
+  "n": 7
+ }
+}

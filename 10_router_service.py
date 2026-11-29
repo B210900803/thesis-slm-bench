@@ -1,7 +1,9 @@
-"""Router үйлчилгээ (Kubernetes дээр ажиллана) + scale-to-zero.
+"""Router үйлчилгээ (Kubernetes дээр ажиллана) + scale-to-zero + вэб интерфэйс.
+  GET  /                            -> вэб интерфэйс (ui/index.html)
   POST /v1/route  {"query": "..."}  -> ангилал, итгэл (SLM дуудахгүй)
   POST /v1/ask    {"query": "..."}  -> ангилал + тохирох SLM-ийн хариулт
-  GET  /healthz                     -> бэлэн эсэх
+                  {"query": "...", "category": "math"} -> /v1/route-ээр өмнө нь ангилсныг дахин ангилахгүй (UI)
+  GET  /healthz                     -> бэлэн эсэх, ангилал бүрийн загвар
   GET  /scale                       -> SLM deployment бүрийн replicas, сүүлд ашигласан хугацаа
   GET  /metrics                     -> Prometheus формат: тоо, хугацаа, cold start
 Тохиргоо (орчны хувьсагч):
@@ -12,6 +14,7 @@
                   IDLE_SECONDS (анхдагч 120) ашиглагдаагүй SLM-ийг 0 болгож унтраана.
                   Knative/KEDA-ийн "activator" зарчимтай ижил, нэмэлт компонентгүй.
   NAMESPACE     : анхдагч slm
+  UI_DIR        : вэб интерфэйсийн хавтас (анхдагч: энэ файлын хажуудах ui/)
 Том загвар руу ХЭЗЭЭ Ч шилжүүлэхгүй: SLM ажиллахгүй бол 503 буцаана.
 Локал ажиллуулах:  ROUTES_JSON='...' python 10_router_service.py
 """
@@ -21,8 +24,9 @@ from urllib.parse import urlparse
 
 import httpx
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import FileResponse, PlainTextResponse
 from pydantic import BaseModel
+from typing import Optional
 
 LocalRouter = importlib.import_module("03_router").LocalRouter
 
@@ -35,8 +39,9 @@ IDLE_SECONDS = float(os.environ.get("IDLE_SECONDS", "120"))
 COLD_START_TIMEOUT = float(os.environ.get("COLD_START_TIMEOUT", "300"))
 NAMESPACE = os.environ.get("NAMESPACE", "slm")
 SA_DIR = "/var/run/secrets/kubernetes.io/serviceaccount"
+UI_DIR = os.environ.get("UI_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "ui"))
 
-app = FastAPI(title="SLM Router", version="1.1")
+app = FastAPI(title="SLM Router", version="1.2")
 router = LocalRouter.load(ROUTER_PATH)
 http = httpx.Client(timeout=TIMEOUT)
 _lock = threading.Lock()
@@ -65,6 +70,7 @@ k8s = _k8s_client() if SCALE_TO_ZERO and os.path.exists(f"{SA_DIR}/token") else 
 
 class Query(BaseModel):
     query: str
+    category: Optional[str] = None  # UI /v1/route-ээр ангилсан бол дахин ангилахгүй
 
 
 def _count(name, value=1.0):
@@ -73,6 +79,14 @@ def _count(name, value=1.0):
 
 
 # ---------------------------------------------------------------- scale-to-zero
+def list_replicas():
+    """Namespace-ийн бүх deployment-ийг НЭГ хүсэлтээр: {нэр: (spec.replicas, readyReplicas)} (UI 3 с тутам асууна)."""
+    r = k8s.get(f"/apis/apps/v1/namespaces/{NAMESPACE}/deployments")
+    r.raise_for_status()
+    return {d["metadata"]["name"]: (int(d["spec"].get("replicas", 0)), int(d.get("status", {}).get("readyReplicas") or 0))
+            for d in r.json().get("items", [])}
+
+
 def get_replicas(dep):
     r = k8s.get(f"/apis/apps/v1/namespaces/{NAMESPACE}/deployments/{dep}")
     r.raise_for_status()
@@ -142,19 +156,26 @@ def _start_reaper():
 @app.get("/healthz")
 def healthz():
     return {"status": "ok", "backend": router.backend, "routes": sorted(ROUTES),
+            "models": {c: {"model": cfg["model"], "deployment": deployment_of(cfg)} for c, cfg in ROUTES.items()},
             "scale_to_zero": k8s is not None, "idle_seconds": IDLE_SECONDS}
 
 
 @app.get("/scale")
 def scale_status():
-    now, out = time.time(), {}
+    now, out, reps, err = time.time(), {}, {}, None
+    if k8s is not None:
+        try:
+            reps = list_replicas()
+        except httpx.HTTPError as e:
+            err = str(e)
     for dep in DEPLOYMENTS:
         item = {"idle_s": round(now - LAST_USED[dep])}
-        if k8s is not None:
-            try:
-                item["replicas"], item["ready"] = get_replicas(dep)
-            except httpx.HTTPError as e:
-                item["error"] = str(e)
+        if err:
+            item["error"] = err
+        elif dep in reps:
+            item["replicas"], item["ready"] = reps[dep]
+        elif k8s is not None:
+            item["error"] = "deployment олдсонгүй"
         out[dep] = item
     return out
 
@@ -169,7 +190,12 @@ def route(q: Query):
 
 @app.post("/v1/ask")
 def ask(q: Query):
-    r = route(q)
+    if q.category:  # UI өмнө нь /v1/route дуудсан: router-ийн тоолуур давхар тоологдохгүй
+        if q.category not in ROUTES:
+            raise HTTPException(400, f"'{q.category}' ангилал байхгүй. Боломжтой: {sorted(ROUTES)}")
+        r = {"category": q.category, "confidence": None, "router_ms": None}
+    else:
+        r = route(q)
     cfg = ROUTES.get(r["category"])
     if not cfg:
         raise HTTPException(503, f"'{r['category']}' ангиллын SLM тохируулаагүй (ROUTES_JSON)")
@@ -199,6 +225,23 @@ def ask(q: Query):
     return {**r, "model": cfg["model"], "service": cfg["url"], "deployment": dep, "answer": answer,
             "tokens": d.get("eval_count"), "slm_ms": round(slm_sec * 1000, 1),
             "cold_start_ms": round(cold * 1000)}
+
+
+@app.get("/", include_in_schema=False)
+def ui():
+    path = os.path.join(UI_DIR, "index.html")
+    if not os.path.exists(path):
+        raise HTTPException(404, f"UI олдсонгүй: {path}")
+    return FileResponse(path, headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/results.json", include_in_schema=False)
+def ui_results():
+    """12_ui_results.py-ийн гаргасан туршилтын үр дүн (байхгүй бол UI суулгасан тоогоо харуулна)."""
+    path = os.path.join(UI_DIR, "results.json")
+    if not os.path.exists(path):
+        raise HTTPException(404, "results.json алга: python 12_ui_results.py")
+    return FileResponse(path, headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/metrics", response_class=PlainTextResponse)

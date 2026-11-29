@@ -19,7 +19,7 @@
 
 ## 2. Router image build (repo-ийн үндсэн хавтаснаас, ~5-10 мин)
 ```
-docker build -f k8s/Dockerfile -t slm-router:1.1 .
+docker build -f k8s/Dockerfile -t slm-router:1.2 .
 ```
 Хөнгөн хувилбар: `--build-arg BACKEND=tfidf`
 
@@ -36,6 +36,20 @@ python 11_k8s_demo.py
 curl -s localhost:8080/v1/ask -H 'Content-Type: application/json' -d '{"query":"2x + 5 = 17 тэгшитгэлийг бод"}'
 curl -s localhost:8080/metrics
 ```
+
+## Вэб интерфэйс
+Router өөрөө хуудсаа үзүүлнэ, нэмэлт сервер хэрэггүй:
+```
+python 12_ui_results.py                              # туршилтын бодит тоог ui/results.json болгоно (build-ээс өмнө)
+docker build -f k8s/Dockerfile -t slm-router:1.2 .
+kubectl apply -f k8s/slm-k8s.yaml
+kubectl -n slm rollout restart deploy/router         # ижил tag-тай image-ийг дахин ачаалуулах
+kubectl -n slm port-forward svc/router 8080:80
+open http://localhost:8080
+```
+- **Туршиж үзэх**: асуулт бичихэд router аль SLM-ийг сонгосныг утас гэрэлтэж харуулна. Унтарсан SLM (0 pod) анивчиж асна (cold start), хариулж буй нь шарлаж гэрэлтэнэ.
+- **Туршилтын үр дүн**: эрчим хүч, хугацаа, чанар, зардал, router-уудын харьцуулалт.
+- Router-т холбогдохгүй бол (жишээ нь `ui/index.html`-ийг шууд нээвэл) **жишээ горим**оор ажиллаж, үүнийгээ дээд талд нь бичнэ.
 
 ## 5. Хамгаалалтад үзүүлэх Kubernetes онцлогууд
 ```
