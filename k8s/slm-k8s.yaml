@@ -93,17 +93,20 @@ spec:
           env:
             - {name: MODEL, value: "qwen3:1.7b"}
             - {name: OLLAMA_HOST, value: "0.0.0.0:11434"}
-            - {name: OLLAMA_KEEP_ALIVE, value: "5m"}
+            - {name: OLLAMA_KEEP_ALIVE, value: "2m"}
+            - {name: OLLAMA_NUM_PARALLEL, value: "1"}
           command: ["/bin/sh", "-c"]
           args:
             - ollama serve & until ollama list >/dev/null 2>&1; do sleep 1; done; ollama pull "$MODEL" && wait
           ports:
             - containerPort: 11434
-          readinessProbe:
+          readinessProbe:            # CPU 100% үед ollama list удаан тул хугацааг уртасгасан
             exec:
               command: ["/bin/sh", "-c", "ollama list | grep -q \"$MODEL\""]
             initialDelaySeconds: 10
-            periodSeconds: 10
+            periodSeconds: 15
+            timeoutSeconds: 20
+            failureThreshold: 6
           resources:
             requests: {cpu: 500m, memory: 1536Mi}
             limits: {cpu: "4", memory: 3Gi}
@@ -111,7 +114,9 @@ spec:
             - {name: models, mountPath: /root/.ollama}
       volumes:
         - name: models
-          emptyDir: {}
+          hostPath:               # загвар pod шинэчлэгдсэн ч хадгалагдана
+            path: /var/lib/slm-models/slm-qwen3
+            type: DirectoryOrCreate
 ---
 apiVersion: v1
 kind: Service
@@ -144,17 +149,20 @@ spec:
           env:
             - {name: MODEL, value: "qwen2.5-coder:1.5b"}
             - {name: OLLAMA_HOST, value: "0.0.0.0:11434"}
-            - {name: OLLAMA_KEEP_ALIVE, value: "5m"}
+            - {name: OLLAMA_KEEP_ALIVE, value: "2m"}
+            - {name: OLLAMA_NUM_PARALLEL, value: "1"}
           command: ["/bin/sh", "-c"]
           args:
             - ollama serve & until ollama list >/dev/null 2>&1; do sleep 1; done; ollama pull "$MODEL" && wait
           ports:
             - containerPort: 11434
-          readinessProbe:
+          readinessProbe:            # CPU 100% үед ollama list удаан тул хугацааг уртасгасан
             exec:
               command: ["/bin/sh", "-c", "ollama list | grep -q \"$MODEL\""]
             initialDelaySeconds: 10
-            periodSeconds: 10
+            periodSeconds: 15
+            timeoutSeconds: 20
+            failureThreshold: 6
           resources:
             requests: {cpu: 500m, memory: 1536Mi}
             limits: {cpu: "4", memory: 3Gi}
@@ -162,7 +170,9 @@ spec:
             - {name: models, mountPath: /root/.ollama}
       volumes:
         - name: models
-          emptyDir: {}
+          hostPath:               # загвар pod шинэчлэгдсэн ч хадгалагдана
+            path: /var/lib/slm-models/slm-coder
+            type: DirectoryOrCreate
 ---
 apiVersion: v1
 kind: Service
@@ -195,17 +205,20 @@ spec:
           env:
             - {name: MODEL, value: "deepseek-r1:1.5b"}
             - {name: OLLAMA_HOST, value: "0.0.0.0:11434"}
-            - {name: OLLAMA_KEEP_ALIVE, value: "5m"}
+            - {name: OLLAMA_KEEP_ALIVE, value: "2m"}
+            - {name: OLLAMA_NUM_PARALLEL, value: "1"}
           command: ["/bin/sh", "-c"]
           args:
             - ollama serve & until ollama list >/dev/null 2>&1; do sleep 1; done; ollama pull "$MODEL" && wait
           ports:
             - containerPort: 11434
-          readinessProbe:
+          readinessProbe:            # CPU 100% үед ollama list удаан тул хугацааг уртасгасан
             exec:
               command: ["/bin/sh", "-c", "ollama list | grep -q \"$MODEL\""]
             initialDelaySeconds: 10
-            periodSeconds: 10
+            periodSeconds: 15
+            timeoutSeconds: 20
+            failureThreshold: 6
           resources:
             requests: {cpu: 500m, memory: 1536Mi}
             limits: {cpu: "4", memory: 3Gi}
@@ -213,7 +226,9 @@ spec:
             - {name: models, mountPath: /root/.ollama}
       volumes:
         - name: models
-          emptyDir: {}
+          hostPath:               # загвар pod шинэчлэгдсэн ч хадгалагдана
+            path: /var/lib/slm-models/slm-math
+            type: DirectoryOrCreate
 ---
 apiVersion: v1
 kind: Service
@@ -246,17 +261,20 @@ spec:
           env:
             - {name: MODEL, value: "gemma3:1b"}
             - {name: OLLAMA_HOST, value: "0.0.0.0:11434"}
-            - {name: OLLAMA_KEEP_ALIVE, value: "5m"}
+            - {name: OLLAMA_KEEP_ALIVE, value: "2m"}
+            - {name: OLLAMA_NUM_PARALLEL, value: "1"}
           command: ["/bin/sh", "-c"]
           args:
             - ollama serve & until ollama list >/dev/null 2>&1; do sleep 1; done; ollama pull "$MODEL" && wait
           ports:
             - containerPort: 11434
-          readinessProbe:
+          readinessProbe:            # CPU 100% үед ollama list удаан тул хугацааг уртасгасан
             exec:
               command: ["/bin/sh", "-c", "ollama list | grep -q \"$MODEL\""]
             initialDelaySeconds: 10
-            periodSeconds: 10
+            periodSeconds: 15
+            timeoutSeconds: 20
+            failureThreshold: 6
           resources:
             requests: {cpu: 500m, memory: 1536Mi}
             limits: {cpu: "4", memory: 3Gi}
@@ -264,7 +282,9 @@ spec:
             - {name: models, mountPath: /root/.ollama}
       volumes:
         - name: models
-          emptyDir: {}
+          hostPath:               # загвар pod шинэчлэгдсэн ч хадгалагдана
+            path: /var/lib/slm-models/slm-gemma
+            type: DirectoryOrCreate
 ---
 apiVersion: v1
 kind: Service

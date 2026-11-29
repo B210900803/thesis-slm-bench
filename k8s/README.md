@@ -47,6 +47,7 @@ kubectl -n slm logs deploy/router
 | Шинж | Шийдэл |
 |---|---|
 | router `ErrImagePull` / `ImagePullBackOff` | Image Docker Desktop-ийн кластерт харагдахгүй байна. Docker Desktop-ийн Kubernetes-ийг **kubeadm** горимоор асаа, эсвэл `docker tag slm-router:1.0 <dockerhub-нэр>/slm-router:1.0 && docker push ...` хийж YAML-ийн `image`-ийг соль |
+| `/v1/ask` 503 "Connection refused" ачаалалтай үед | Readiness probe хугацаа хэтэрсэн; энэ YAML-д timeoutSeconds 20 болгосон |
 | SLM pod `OOMKilled` | Docker Desktop-ийн Memory-г нэм, эсвэл `kubectl -n slm scale deploy slm-math --replicas=0` |
 | `/v1/ask` 503 | Тухайн SLM pod READY биш (`kubectl -n slm get pods`) |
 | Устгах | `kubectl delete ns slm` |
