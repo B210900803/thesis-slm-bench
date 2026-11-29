@@ -1,6 +1,6 @@
 # Router үйлчилгээний image. Repo-ийн үндсэн хавтаснаас build хийнэ:
-#   docker build -f k8s/Dockerfile -t slm-router:1.0 .
-#   (хөнгөн хувилбар: docker build -f k8s/Dockerfile --build-arg BACKEND=tfidf -t slm-router:1.0 .)
+#   docker build -f k8s/Dockerfile -t slm-router:1.1 .
+#   (хөнгөн хувилбар: docker build -f k8s/Dockerfile --build-arg BACKEND=tfidf -t slm-router:1.1 .)
 FROM python:3.12-slim
 
 ARG BACKEND=hybrid
@@ -11,11 +11,14 @@ WORKDIR /app
 RUN pip install --index-url https://download.pytorch.org/whl/cpu torch \
  && pip install fastapi uvicorn httpx scikit-learn scipy numpy joblib transformers sentencepiece
 
-COPY 01_queries.py 02_router_data.py 03_router.py 04_power.py 10_router_service.py ./
+COPY 01_queries.py 02_router_data.py 03_router.py 04_power.py ./
 
 # Router-ийг image дотор сургана: sklearn-ийн хувилбар зөрөхгүй, e5 загвар урьдчилан татагдана,
 # тиймээс pod эхлэхдээ интернэт шаардахгүй.
 RUN python 03_router.py train --backend ${BACKEND} --no-measure --out router.joblib
+
+# Үйлчилгээний кодыг сүүлд хуулна: зөвхөн 10_router_service.py өөрчлөгдвөл сургалт дахин хийгдэхгүй (хурдан build)
+COPY 10_router_service.py ./
 
 EXPOSE 8080
 CMD ["python", "10_router_service.py"]

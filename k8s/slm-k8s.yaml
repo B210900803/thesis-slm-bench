@@ -1,9 +1,11 @@
-# 7 ангилал -> 7 тусдаа SLM үйлчилгээ (Mac/CPU демо). Хэрэглээ:
+# 7 ангилал -> 7 тусдаа SLM үйлчилгээ + scale-to-zero (Mac/CPU демо). Хэрэглээ:
+#   docker build -f k8s/Dockerfile -t slm-router:1.1 .
 #   kubectl apply -f k8s/slm-k8s.yaml
-#   kubectl -n slm get pods -w
+#   kubectl -n slm get deploy -w
 #   kubectl -n slm port-forward svc/router 8080:80
-# Туршилтын (Colab L4) загварууд том тул энд CPU-д тохирох жижиг Ollama хувилбаруудыг ашиглана.
-# Ангилал -> үйлчилгээний холбоог router-config ConfigMap-аас өөрчилнө.
+# Scale-to-zero: router асуулт ирэхэд 0 pod-той SLM-ийг 1 болгож асаана (cold start),
+# IDLE_SECONDS ашиглагдаагүй SLM-ийг 0 болгоно. SLM deployment-д "replicas" талбарыг санаатайгаар
+# бичээгүй: анх үүсэхдээ 1 (загвар татна), дараа нь тоог router удирдана, apply хийхэд дарж бичихгүй.
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -16,37 +18,78 @@ metadata:
   namespace: slm
 data:
   MAX_TOKENS: "256"
+  SCALE_TO_ZERO: "1"
+  IDLE_SECONDS: "120"
+  NAMESPACE: "slm"
   ROUTES_JSON: |
     {
       "general": {
         "url": "http://slm-qwen3:11434",
-        "model": "qwen3:1.7b"
+        "model": "qwen3:1.7b",
+        "deployment": "slm-qwen3"
       },
       "code": {
         "url": "http://slm-coder:11434",
-        "model": "qwen2.5-coder:1.5b"
+        "model": "qwen2.5-coder:1.5b",
+        "deployment": "slm-coder"
       },
       "math": {
         "url": "http://slm-math:11434",
-        "model": "deepseek-r1:1.5b"
+        "model": "deepseek-r1:1.5b",
+        "deployment": "slm-math"
       },
       "docs": {
         "url": "http://slm-gemma:11434",
-        "model": "gemma3:1b"
+        "model": "gemma3:1b",
+        "deployment": "slm-gemma"
       },
       "tools": {
         "url": "http://slm-tools:11434",
-        "model": "llama3.2:1b"
+        "model": "llama3.2:1b",
+        "deployment": "slm-tools"
       },
       "struct": {
         "url": "http://slm-struct:11434",
-        "model": "qwen2.5:1.5b"
+        "model": "qwen2.5:1.5b",
+        "deployment": "slm-struct"
       },
       "write": {
         "url": "http://slm-write:11434",
-        "model": "smollm2:1.7b"
+        "model": "smollm2:1.7b",
+        "deployment": "slm-write"
       }
     }
+---
+# Router-т SLM deployment-уудын тоог өөрчлөх эрх (зөвхөн slm namespace дотор)
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: slm-router
+  namespace: slm
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: slm-scaler
+  namespace: slm
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments", "deployments/scale"]
+    verbs: ["get", "list", "patch", "update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: slm-router-scaler
+  namespace: slm
+subjects:
+  - kind: ServiceAccount
+    name: slm-router
+    namespace: slm
+roleRef:
+  kind: Role
+  name: slm-scaler
+  apiGroup: rbac.authorization.k8s.io
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -62,9 +105,10 @@ spec:
     metadata:
       labels: {app: router, tier: router}
     spec:
+      serviceAccountName: slm-router
       containers:
         - name: router
-          image: slm-router:1.0
+          image: slm-router:1.1
           imagePullPolicy: IfNotPresent
           envFrom:
             - configMapRef: {name: router-config}
@@ -104,7 +148,7 @@ metadata:
   namespace: slm
   labels: {app: slm-qwen3, tier: slm, category: general}
 spec:
-  replicas: 1
+  # replicas: router удирдана (scale-to-zero)
   strategy:
     type: Recreate          # нэг hostPath, бага санах ой: хуучныг зогсоож дараа нь шинийг асаана
   selector:
@@ -122,18 +166,18 @@ spec:
             - {name: OLLAMA_KEEP_ALIVE, value: "0"}
             - {name: OLLAMA_NUM_PARALLEL, value: "1"}
           command: ["/bin/sh", "-c"]
-          args:
-            - ollama serve & until ollama list >/dev/null 2>&1; do sleep 1; done; ollama pull "$MODEL" && wait
+          args:                      # загвар hostPath-д байвал татахгүй (интернэтгүй ч асна, cold start хурдан)
+            - ollama serve & until ollama list >/dev/null 2>&1; do sleep 1; done; ollama list | grep -q "$MODEL" || ollama pull "$MODEL"; wait
           ports:
             - containerPort: 11434
-          readinessProbe:            # CPU 100% үед ollama list удаан тул хугацааг уртасгасан
+          readinessProbe:            # CPU 100% үед ollama list удаан тул timeout урт; эхэнд ойр ойрхон шалгана
             exec:
               command: ["/bin/sh", "-c", "ollama list | grep -q \"$MODEL\""]
-            initialDelaySeconds: 10
-            periodSeconds: 15
+            initialDelaySeconds: 2
+            periodSeconds: 3
             timeoutSeconds: 20
-            failureThreshold: 6
-          resources:                 # 7 SLM + router нэг 10 GB VM-д багтахаар
+            failureThreshold: 20
+          resources:                 # 7 SLM + router нэг VM-д багтахаар
             requests: {cpu: 250m, memory: 768Mi}
             limits: {cpu: "4", memory: 3Gi}
           volumeMounts:
@@ -162,7 +206,7 @@ metadata:
   namespace: slm
   labels: {app: slm-coder, tier: slm, category: code}
 spec:
-  replicas: 1
+  # replicas: router удирдана (scale-to-zero)
   strategy:
     type: Recreate          # нэг hostPath, бага санах ой: хуучныг зогсоож дараа нь шинийг асаана
   selector:
@@ -180,18 +224,18 @@ spec:
             - {name: OLLAMA_KEEP_ALIVE, value: "0"}
             - {name: OLLAMA_NUM_PARALLEL, value: "1"}
           command: ["/bin/sh", "-c"]
-          args:
-            - ollama serve & until ollama list >/dev/null 2>&1; do sleep 1; done; ollama pull "$MODEL" && wait
+          args:                      # загвар hostPath-д байвал татахгүй (интернэтгүй ч асна, cold start хурдан)
+            - ollama serve & until ollama list >/dev/null 2>&1; do sleep 1; done; ollama list | grep -q "$MODEL" || ollama pull "$MODEL"; wait
           ports:
             - containerPort: 11434
-          readinessProbe:            # CPU 100% үед ollama list удаан тул хугацааг уртасгасан
+          readinessProbe:            # CPU 100% үед ollama list удаан тул timeout урт; эхэнд ойр ойрхон шалгана
             exec:
               command: ["/bin/sh", "-c", "ollama list | grep -q \"$MODEL\""]
-            initialDelaySeconds: 10
-            periodSeconds: 15
+            initialDelaySeconds: 2
+            periodSeconds: 3
             timeoutSeconds: 20
-            failureThreshold: 6
-          resources:                 # 7 SLM + router нэг 10 GB VM-д багтахаар
+            failureThreshold: 20
+          resources:                 # 7 SLM + router нэг VM-д багтахаар
             requests: {cpu: 250m, memory: 768Mi}
             limits: {cpu: "4", memory: 3Gi}
           volumeMounts:
@@ -220,7 +264,7 @@ metadata:
   namespace: slm
   labels: {app: slm-math, tier: slm, category: math}
 spec:
-  replicas: 1
+  # replicas: router удирдана (scale-to-zero)
   strategy:
     type: Recreate          # нэг hostPath, бага санах ой: хуучныг зогсоож дараа нь шинийг асаана
   selector:
@@ -238,18 +282,18 @@ spec:
             - {name: OLLAMA_KEEP_ALIVE, value: "0"}
             - {name: OLLAMA_NUM_PARALLEL, value: "1"}
           command: ["/bin/sh", "-c"]
-          args:
-            - ollama serve & until ollama list >/dev/null 2>&1; do sleep 1; done; ollama pull "$MODEL" && wait
+          args:                      # загвар hostPath-д байвал татахгүй (интернэтгүй ч асна, cold start хурдан)
+            - ollama serve & until ollama list >/dev/null 2>&1; do sleep 1; done; ollama list | grep -q "$MODEL" || ollama pull "$MODEL"; wait
           ports:
             - containerPort: 11434
-          readinessProbe:            # CPU 100% үед ollama list удаан тул хугацааг уртасгасан
+          readinessProbe:            # CPU 100% үед ollama list удаан тул timeout урт; эхэнд ойр ойрхон шалгана
             exec:
               command: ["/bin/sh", "-c", "ollama list | grep -q \"$MODEL\""]
-            initialDelaySeconds: 10
-            periodSeconds: 15
+            initialDelaySeconds: 2
+            periodSeconds: 3
             timeoutSeconds: 20
-            failureThreshold: 6
-          resources:                 # 7 SLM + router нэг 10 GB VM-д багтахаар
+            failureThreshold: 20
+          resources:                 # 7 SLM + router нэг VM-д багтахаар
             requests: {cpu: 250m, memory: 768Mi}
             limits: {cpu: "4", memory: 3Gi}
           volumeMounts:
@@ -278,7 +322,7 @@ metadata:
   namespace: slm
   labels: {app: slm-gemma, tier: slm, category: docs}
 spec:
-  replicas: 1
+  # replicas: router удирдана (scale-to-zero)
   strategy:
     type: Recreate          # нэг hostPath, бага санах ой: хуучныг зогсоож дараа нь шинийг асаана
   selector:
@@ -296,18 +340,18 @@ spec:
             - {name: OLLAMA_KEEP_ALIVE, value: "0"}
             - {name: OLLAMA_NUM_PARALLEL, value: "1"}
           command: ["/bin/sh", "-c"]
-          args:
-            - ollama serve & until ollama list >/dev/null 2>&1; do sleep 1; done; ollama pull "$MODEL" && wait
+          args:                      # загвар hostPath-д байвал татахгүй (интернэтгүй ч асна, cold start хурдан)
+            - ollama serve & until ollama list >/dev/null 2>&1; do sleep 1; done; ollama list | grep -q "$MODEL" || ollama pull "$MODEL"; wait
           ports:
             - containerPort: 11434
-          readinessProbe:            # CPU 100% үед ollama list удаан тул хугацааг уртасгасан
+          readinessProbe:            # CPU 100% үед ollama list удаан тул timeout урт; эхэнд ойр ойрхон шалгана
             exec:
               command: ["/bin/sh", "-c", "ollama list | grep -q \"$MODEL\""]
-            initialDelaySeconds: 10
-            periodSeconds: 15
+            initialDelaySeconds: 2
+            periodSeconds: 3
             timeoutSeconds: 20
-            failureThreshold: 6
-          resources:                 # 7 SLM + router нэг 10 GB VM-д багтахаар
+            failureThreshold: 20
+          resources:                 # 7 SLM + router нэг VM-д багтахаар
             requests: {cpu: 250m, memory: 768Mi}
             limits: {cpu: "4", memory: 3Gi}
           volumeMounts:
@@ -336,7 +380,7 @@ metadata:
   namespace: slm
   labels: {app: slm-tools, tier: slm, category: tools}
 spec:
-  replicas: 1
+  # replicas: router удирдана (scale-to-zero)
   strategy:
     type: Recreate          # нэг hostPath, бага санах ой: хуучныг зогсоож дараа нь шинийг асаана
   selector:
@@ -354,18 +398,18 @@ spec:
             - {name: OLLAMA_KEEP_ALIVE, value: "0"}
             - {name: OLLAMA_NUM_PARALLEL, value: "1"}
           command: ["/bin/sh", "-c"]
-          args:
-            - ollama serve & until ollama list >/dev/null 2>&1; do sleep 1; done; ollama pull "$MODEL" && wait
+          args:                      # загвар hostPath-д байвал татахгүй (интернэтгүй ч асна, cold start хурдан)
+            - ollama serve & until ollama list >/dev/null 2>&1; do sleep 1; done; ollama list | grep -q "$MODEL" || ollama pull "$MODEL"; wait
           ports:
             - containerPort: 11434
-          readinessProbe:            # CPU 100% үед ollama list удаан тул хугацааг уртасгасан
+          readinessProbe:            # CPU 100% үед ollama list удаан тул timeout урт; эхэнд ойр ойрхон шалгана
             exec:
               command: ["/bin/sh", "-c", "ollama list | grep -q \"$MODEL\""]
-            initialDelaySeconds: 10
-            periodSeconds: 15
+            initialDelaySeconds: 2
+            periodSeconds: 3
             timeoutSeconds: 20
-            failureThreshold: 6
-          resources:                 # 7 SLM + router нэг 10 GB VM-д багтахаар
+            failureThreshold: 20
+          resources:                 # 7 SLM + router нэг VM-д багтахаар
             requests: {cpu: 250m, memory: 768Mi}
             limits: {cpu: "4", memory: 3Gi}
           volumeMounts:
@@ -394,7 +438,7 @@ metadata:
   namespace: slm
   labels: {app: slm-struct, tier: slm, category: struct}
 spec:
-  replicas: 1
+  # replicas: router удирдана (scale-to-zero)
   strategy:
     type: Recreate          # нэг hostPath, бага санах ой: хуучныг зогсоож дараа нь шинийг асаана
   selector:
@@ -412,18 +456,18 @@ spec:
             - {name: OLLAMA_KEEP_ALIVE, value: "0"}
             - {name: OLLAMA_NUM_PARALLEL, value: "1"}
           command: ["/bin/sh", "-c"]
-          args:
-            - ollama serve & until ollama list >/dev/null 2>&1; do sleep 1; done; ollama pull "$MODEL" && wait
+          args:                      # загвар hostPath-д байвал татахгүй (интернэтгүй ч асна, cold start хурдан)
+            - ollama serve & until ollama list >/dev/null 2>&1; do sleep 1; done; ollama list | grep -q "$MODEL" || ollama pull "$MODEL"; wait
           ports:
             - containerPort: 11434
-          readinessProbe:            # CPU 100% үед ollama list удаан тул хугацааг уртасгасан
+          readinessProbe:            # CPU 100% үед ollama list удаан тул timeout урт; эхэнд ойр ойрхон шалгана
             exec:
               command: ["/bin/sh", "-c", "ollama list | grep -q \"$MODEL\""]
-            initialDelaySeconds: 10
-            periodSeconds: 15
+            initialDelaySeconds: 2
+            periodSeconds: 3
             timeoutSeconds: 20
-            failureThreshold: 6
-          resources:                 # 7 SLM + router нэг 10 GB VM-д багтахаар
+            failureThreshold: 20
+          resources:                 # 7 SLM + router нэг VM-д багтахаар
             requests: {cpu: 250m, memory: 768Mi}
             limits: {cpu: "4", memory: 3Gi}
           volumeMounts:
@@ -452,7 +496,7 @@ metadata:
   namespace: slm
   labels: {app: slm-write, tier: slm, category: write}
 spec:
-  replicas: 1
+  # replicas: router удирдана (scale-to-zero)
   strategy:
     type: Recreate          # нэг hostPath, бага санах ой: хуучныг зогсоож дараа нь шинийг асаана
   selector:
@@ -470,18 +514,18 @@ spec:
             - {name: OLLAMA_KEEP_ALIVE, value: "0"}
             - {name: OLLAMA_NUM_PARALLEL, value: "1"}
           command: ["/bin/sh", "-c"]
-          args:
-            - ollama serve & until ollama list >/dev/null 2>&1; do sleep 1; done; ollama pull "$MODEL" && wait
+          args:                      # загвар hostPath-д байвал татахгүй (интернэтгүй ч асна, cold start хурдан)
+            - ollama serve & until ollama list >/dev/null 2>&1; do sleep 1; done; ollama list | grep -q "$MODEL" || ollama pull "$MODEL"; wait
           ports:
             - containerPort: 11434
-          readinessProbe:            # CPU 100% үед ollama list удаан тул хугацааг уртасгасан
+          readinessProbe:            # CPU 100% үед ollama list удаан тул timeout урт; эхэнд ойр ойрхон шалгана
             exec:
               command: ["/bin/sh", "-c", "ollama list | grep -q \"$MODEL\""]
-            initialDelaySeconds: 10
-            periodSeconds: 15
+            initialDelaySeconds: 2
+            periodSeconds: 3
             timeoutSeconds: 20
-            failureThreshold: 6
-          resources:                 # 7 SLM + router нэг 10 GB VM-д багтахаар
+            failureThreshold: 20
+          resources:                 # 7 SLM + router нэг VM-д багтахаар
             requests: {cpu: 250m, memory: 768Mi}
             limits: {cpu: "4", memory: 3Gi}
           volumeMounts:

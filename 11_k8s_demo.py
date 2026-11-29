@@ -17,10 +17,20 @@ def post(path, payload):
         return json.load(r)
 
 
+def show_scale(title):
+    try:
+        with urllib.request.urlopen(URL + "/scale", timeout=10) as r:
+            st = json.load(r)
+        print(f"\n{title}: " + ", ".join(f"{k.replace('slm-', '')}={v.get('replicas', '?')}" for k, v in st.items()))
+    except Exception as e:  # хуучин router (scale-гүй)
+        print(f"{title}: /scale байхгүй ({e})")
+
+
 def main():
     qs = [" ".join(sys.argv[1:])] if len(sys.argv) > 1 else [v[0] for v in QUERIES.values()]
     with urllib.request.urlopen(URL + "/healthz", timeout=10) as r:
         print("router:", json.load(r))
+    show_scale("SLM pod-ууд (эхэнд)")
     out = []
     for q in qs:
         t0 = time.perf_counter()
@@ -33,8 +43,10 @@ def main():
         if "error" in d:
             print(f"\nАЛДАА {q}: {d['error']}")
             continue
-        print(f"\n[{d['category']} {d['confidence']:.2f} | router {d['router_ms']} мс | {d['model']} {d['slm_ms']/1000:.1f} с]")
+        cold = f" | COLD START {d['cold_start_ms']/1000:.1f} с" if d.get("cold_start_ms") else ""
+        print(f"\n[{d['category']} {d['confidence']:.2f} | router {d['router_ms']} мс | {d['model']} {d['slm_ms']/1000:.1f} с{cold}]")
         print(f"Q: {q}\nA: {d['answer'][:300]}")
+    show_scale("SLM pod-ууд (төгсгөлд)")
     json.dump(out, open("k8s_demo.json", "w"), ensure_ascii=False, indent=1)
     print("\nХадгалсан: k8s_demo.json")
 

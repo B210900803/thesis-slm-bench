@@ -1,0 +1,29 @@
+NAME                         READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                 SELECTOR
+deployment.apps/router       1/1     1            1           16h   router       slm-router:1.0         app=router
+deployment.apps/slm-coder    1/1     1            1           16h   ollama       ollama/ollama:latest   app=slm-coder
+deployment.apps/slm-gemma    1/1     1            1           16h   ollama       ollama/ollama:latest   app=slm-gemma
+deployment.apps/slm-math     1/1     1            1           16h   ollama       ollama/ollama:latest   app=slm-math
+deployment.apps/slm-qwen3    1/1     1            1           16h   ollama       ollama/ollama:latest   app=slm-qwen3
+deployment.apps/slm-struct   1/1     1            1           99m   ollama       ollama/ollama:latest   app=slm-struct
+deployment.apps/slm-tools    1/1     1            1           99m   ollama       ollama/ollama:latest   app=slm-tools
+deployment.apps/slm-write    1/1     1            1           99m   ollama       ollama/ollama:latest   app=slm-write
+
+NAME                 TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)     AGE   SELECTOR
+service/router       ClusterIP   10.101.60.123    <none>        80/TCP      16h   app=router
+service/slm-coder    ClusterIP   10.103.190.29    <none>        11434/TCP   16h   app=slm-coder
+service/slm-gemma    ClusterIP   10.108.76.42     <none>        11434/TCP   16h   app=slm-gemma
+service/slm-math     ClusterIP   10.107.29.134    <none>        11434/TCP   16h   app=slm-math
+service/slm-qwen3    ClusterIP   10.99.210.145    <none>        11434/TCP   16h   app=slm-qwen3
+service/slm-struct   ClusterIP   10.107.170.102   <none>        11434/TCP   99m   app=slm-struct
+service/slm-tools    ClusterIP   10.103.34.210    <none>        11434/TCP   99m   app=slm-tools
+service/slm-write    ClusterIP   10.105.5.167     <none>        11434/TCP   99m   app=slm-write
+
+NAME                              READY   STATUS    RESTARTS   AGE     IP          NODE             NOMINATED NODE   READINESS GATES
+pod/router-7bc9d48f6c-xkknm       1/1     Running   0          99m     10.1.0.27   docker-desktop   <none>           <none>
+pod/slm-coder-6c954c94cc-slpsc    1/1     Running   0          5m17s   10.1.0.41   docker-desktop   <none>           <none>
+pod/slm-gemma-59db4c8d46-ssz6m    1/1     Running   0          5m18s   10.1.0.40   docker-desktop   <none>           <none>
+pod/slm-math-5969467cb8-zc7ck     1/1     Running   0          5m18s   10.1.0.39   docker-desktop   <none>           <none>
+pod/slm-qwen3-78bc6b97b4-lxj9d    1/1     Running   0          5m18s   10.1.0.38   docker-desktop   <none>           <none>
+pod/slm-struct-65686f85dc-s6j86   1/1     Running   0          5m17s   10.1.0.43   docker-desktop   <none>           <none>
+pod/slm-tools-649b7745c8-mps2c    1/1     Running   0          5m17s   10.1.0.44   docker-desktop   <none>           <none>
+pod/slm-write-6fdf684fb9-n885x    1/1     Running   0          5m17s   10.1.0.42   docker-desktop   <none>           <none>

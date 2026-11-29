@@ -19,7 +19,7 @@
 
 ## 2. Router image build (repo-ийн үндсэн хавтаснаас, ~5-10 мин)
 ```
-docker build -f k8s/Dockerfile -t slm-router:1.0 .
+docker build -f k8s/Dockerfile -t slm-router:1.1 .
 ```
 Хөнгөн хувилбар: `--build-arg BACKEND=tfidf`
 
@@ -44,6 +44,18 @@ kubectl -n slm scale deploy slm-gemma --replicas=0          # ашиглагда
 kubectl -n slm scale deploy router --replicas=2             # router-ийг хэвтээ тэлэх
 kubectl -n slm top pods                                     # (metrics-server суулгасан бол) CPU/RAM
 kubectl -n slm logs deploy/router
+```
+
+## Scale-to-zero (ашиглагдаагүй SLM-ийг бүрэн унтраах)
+Router нь Kubernetes API-аар SLM deployment-уудын тоог өөрөө удирдана (Knative/KEDA-ийн "activator" зарчим):
+- Асуулт ирэхэд тухайн SLM 0 pod-той бол → 1 болгож асаагаад, бэлэн болтол хүлээнэ (**cold start**).
+- `IDLE_SECONDS` (120 с) ашиглагдаагүй SLM → 0 болгож унтраана (санах ой, CPU, сул зогсолтын цахилгаан 0).
+- Эрх: `slm-router` ServiceAccount + `slm-scaler` Role (зөвхөн `slm` namespace-ийн deployment).
+- Тохиргоо: ConfigMap `router-config` → `SCALE_TO_ZERO`, `IDLE_SECONDS`.
+```
+kubectl -n slm get deploy -w                 # READY 0/0 -> 1/1 -> 0/0 өөрчлөлтийг харна
+curl -s localhost:8080/scale                 # deployment бүрийн replicas, сул зогссон хугацаа
+curl -s localhost:8080/metrics | grep -E "cold|scale"
 ```
 
 ## Алдаа засах
