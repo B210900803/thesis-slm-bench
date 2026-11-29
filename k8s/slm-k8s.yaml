@@ -134,7 +134,7 @@ spec:
             timeoutSeconds: 20
             failureThreshold: 6
           resources:                 # 7 SLM + router нэг 10 GB VM-д багтахаар
-            requests: {cpu: 250m, memory: 1Gi}
+            requests: {cpu: 250m, memory: 768Mi}
             limits: {cpu: "4", memory: 3Gi}
           volumeMounts:
             - {name: models, mountPath: /root/.ollama}
@@ -192,7 +192,7 @@ spec:
             timeoutSeconds: 20
             failureThreshold: 6
           resources:                 # 7 SLM + router нэг 10 GB VM-д багтахаар
-            requests: {cpu: 250m, memory: 1Gi}
+            requests: {cpu: 250m, memory: 768Mi}
             limits: {cpu: "4", memory: 3Gi}
           volumeMounts:
             - {name: models, mountPath: /root/.ollama}
@@ -250,7 +250,7 @@ spec:
             timeoutSeconds: 20
             failureThreshold: 6
           resources:                 # 7 SLM + router нэг 10 GB VM-д багтахаар
-            requests: {cpu: 250m, memory: 1Gi}
+            requests: {cpu: 250m, memory: 768Mi}
             limits: {cpu: "4", memory: 3Gi}
           volumeMounts:
             - {name: models, mountPath: /root/.ollama}
@@ -308,7 +308,7 @@ spec:
             timeoutSeconds: 20
             failureThreshold: 6
           resources:                 # 7 SLM + router нэг 10 GB VM-д багтахаар
-            requests: {cpu: 250m, memory: 1Gi}
+            requests: {cpu: 250m, memory: 768Mi}
             limits: {cpu: "4", memory: 3Gi}
           volumeMounts:
             - {name: models, mountPath: /root/.ollama}
@@ -366,7 +366,7 @@ spec:
             timeoutSeconds: 20
             failureThreshold: 6
           resources:                 # 7 SLM + router нэг 10 GB VM-д багтахаар
-            requests: {cpu: 250m, memory: 1Gi}
+            requests: {cpu: 250m, memory: 768Mi}
             limits: {cpu: "4", memory: 3Gi}
           volumeMounts:
             - {name: models, mountPath: /root/.ollama}
@@ -424,7 +424,7 @@ spec:
             timeoutSeconds: 20
             failureThreshold: 6
           resources:                 # 7 SLM + router нэг 10 GB VM-д багтахаар
-            requests: {cpu: 250m, memory: 1Gi}
+            requests: {cpu: 250m, memory: 768Mi}
             limits: {cpu: "4", memory: 3Gi}
           volumeMounts:
             - {name: models, mountPath: /root/.ollama}
@@ -482,7 +482,7 @@ spec:
             timeoutSeconds: 20
             failureThreshold: 6
           resources:                 # 7 SLM + router нэг 10 GB VM-д багтахаар
-            requests: {cpu: 250m, memory: 1Gi}
+            requests: {cpu: 250m, memory: 768Mi}
             limits: {cpu: "4", memory: 3Gi}
           volumeMounts:
             - {name: models, mountPath: /root/.ollama}
